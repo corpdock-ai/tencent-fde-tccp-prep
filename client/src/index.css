@@ -196,74 +196,119 @@ html.dark option {
   color: #e2e8f0;
 }
 
-/* ==================== Prometric / Surpass Authentic Exam UI ==================== */
-/* Always preserve authentic testing-center colors even when global dark mode is on */
-.prometric-shell {
-  background-color: #e6ebf0;
-  color: #1f2937;
+/* ==================== Prometric / Surpass 1:1 Authentic Exam UI ==================== */
+/* Strictly isolated from global dark mode to mirror the real Prometric testing center */
+.prometric-backdrop {
+  background-color: #eef1f5 !important;
+  color: #4a5568 !important;
   color-scheme: light;
 }
 
-.prometric-card {
+.prometric-window {
   background-color: #ffffff !important;
-  color: #1f2937 !important;
-  border-color: #c8d1dc !important;
+  box-shadow: 0 0 0 1px #d9dfe7, 0 4px 18px rgba(15, 23, 42, 0.06);
+}
+
+.prometric-window .bg-white {
+  background-color: #ffffff !important;
+}
+
+.prometric-topbar {
+  background-color: #323741 !important;
+  color: #ffffff !important;
+}
+
+.prometric-subbar {
+  background-color: #0058e6 !important;
+  color: #ffffff !important;
+}
+
+.prometric-finish-btn {
+  background-color: #df4c41 !important;
+  color: #ffffff !important;
+  border-radius: 3px;
+  transition: background-color 0.15s ease;
+}
+
+.prometric-finish-btn:hover {
+  background-color: #9e534c !important;
+}
+
+.prometric-paper-frame {
+  background-color: #ffffff !important;
+  border: 1px solid #d5dbe3 !important;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 4px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  color: #525866 !important;
 }
 
 .prometric-stem {
-  background-color: #f4f6f9 !important;
-  color: #374151 !important;
+  background-color: #f6f7f9 !important;
+  color: #555b66 !important;
+  font-weight: 400;
 }
 
+/* Sharp rectangular boxes with crisp dark-gray 2px border; warm cream + thick amber-gold 3px border on select */
 .prometric-option {
   background-color: #ffffff !important;
-  border: 2px solid #4a5568 !important;
-  color: #374151 !important;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  border: 2px solid #595959 !important;
+  border-radius: 0 !important;
+  color: #595959 !important;
+  font-weight: 400;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
 }
 
 .prometric-option:hover {
-  background-color: #f8fafc !important;
-  border-color: #1e293b !important;
+  background-color: #fafbfc !important;
+  border-color: #3b3b3b !important;
 }
 
 .prometric-option-selected {
-  background-color: #fff5cc !important;
-  border: 2.5px solid #c99700 !important;
-  color: #1f2937 !important;
+  background-color: #fff9db !important;
+  border: 3px solid #d4a017 !important;
+  border-radius: 0 !important;
+  color: #595959 !important;
+  font-weight: 400;
+  box-shadow: inset 0 0 0 1px rgba(212, 160, 23, 0.22);
 }
 
 .prometric-option-selected:hover {
-  background-color: #ffefad !important;
-  border-color: #b58600 !important;
+  background-color: #fff5c4 !important;
+  border-color: #c29110 !important;
 }
 
-/* Left vertical question number tabs (Surpass signature dog-ear + right pointer) */
+/* Left vertical Surpass question tabs on pure white rail */
 .prometric-qtab {
   position: relative;
-  width: 56px;
-  height: 28px;
+  width: 60px;
+  height: 27px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: #ffffff !important;
   border-radius: 4px;
   background-color: #0b5ed7;
-  transition: background-color 0.12s ease, transform 0.1s ease;
+  transition: filter 0.1s ease;
   flex-shrink: 0;
 }
 
 .prometric-qtab:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.07);
+}
+
+.prometric-qtab-unanswered {
+  background-color: #0b5ed7;
 }
 
 .prometric-qtab-answered {
-  background-color: #0b2a52;
+  background-color: #0a244d;
 }
 
-/* White top-left dog-ear folded corner on answered items (matches Surpass screenshot) */
+/* Signature Surpass folded top-left dog-ear paper corner on answered tabs */
 .prometric-qtab-answered::before {
   content: '';
   position: absolute;
@@ -272,8 +317,9 @@ html.dark option {
   width: 0;
   height: 0;
   border-style: solid;
-  border-width: 10px 10px 0 0;
-  border-color: #e6ebf0 transparent transparent transparent;
+  border-width: 11px 11px 0 0;
+  border-color: #ffffff transparent transparent transparent;
+  pointer-events: none;
 }
 
 .prometric-qtab-answered::after {
@@ -281,28 +327,27 @@ html.dark option {
   position: absolute;
   top: 0;
   left: 0;
-  width: 10px;
-  height: 10px;
-  background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.35) 50%);
+  width: 11px;
+  height: 11px;
+  background: linear-gradient(135deg, transparent 49%, #d1d5db 50%, #9ca3af 100%);
   pointer-events: none;
 }
 
-/* Right-pointing chevron arrow for the currently active question tab */
+/* Active question tab: right-pointing Surpass arrow protruding toward the paper frame */
 .prometric-qtab-current {
-  width: 64px;
+  width: 69px;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
-  padding-right: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  padding-right: 9px;
 }
 
 .prometric-qtab-current.prometric-qtab-unanswered {
-  background-color: #0056d2;
+  background-color: #0b5ed7;
 }
 
 .prometric-qtab-current.prometric-qtab-answered {
-  background-color: #0b2a52;
+  background-color: #0a244d;
 }
 
 .prometric-qtab-correct {
@@ -311,6 +356,12 @@ html.dark option {
 
 .prometric-qtab-wrong {
   background-color: #dc2626;
+}
+
+.prometric-card {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+  border-color: #d1d5db !important;
 }
 
 

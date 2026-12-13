@@ -94,7 +94,7 @@ export default function MockExamView({
     requestAnimationFrame(() => {
       const btn = tabRefs.current[idx];
       if (btn && typeof btn.scrollIntoView === 'function') {
-        btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        btn.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
     });
   };
@@ -574,84 +574,83 @@ export default function MockExamView({
     const isLowTime = remainingSec < 600;
 
     return (
-      <div className="prometric-shell fixed inset-0 z-50 flex flex-col select-none">
-        {/* Layer 1: Prometric Dark Charcoal Top Header */}
-        <header className="bg-[#2c323b] text-white h-[58px] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 border-b border-[#1f242b]">
-          {/* Left: Current Question Number */}
-          <div className="flex items-baseline gap-2 min-w-[110px]">
-            <span className="text-[15px] font-medium text-[#d1d5db]">试题:</span>
-            <span className="text-[18px] font-bold tracking-tight text-white">
-              {currentIdx + 1}
-            </span>
-            <span className="text-xs text-[#9ca3af] font-mono">/ {totalCount}</span>
-          </div>
+      <div className="prometric-backdrop fixed inset-0 z-50 flex justify-center overflow-hidden select-none">
+        {/* Centered Authentic Prometric / Surpass Exam Window */}
+        <div className="prometric-window w-full max-w-[1260px] h-full flex flex-col overflow-hidden">
+          {/* Layer 1: Dark Charcoal Top Bar (#323741) */}
+          <header className="prometric-topbar h-[56px] px-4 sm:px-5 flex items-center justify-between gap-4 shrink-0">
+            {/* Left: Question Index (Exact Surpass Style: "试题:  2") */}
+            <div className="flex items-center gap-2 min-w-[120px]">
+              <span className="text-[14px] font-semibold text-white">试题:</span>
+              <span className="text-[14px] font-normal text-[#e5e7eb]">{currentIdx + 1}</span>
+            </div>
 
-          {/* Center: Exam Total Remaining Time (HH:MM:SS) */}
-          <div className="flex items-center gap-2.5">
-            <Clock
-              className={`w-7 h-7 shrink-0 ${
-                isLowTime ? 'text-[#f87171] animate-pulse' : 'text-white'
-              }`}
-              strokeWidth={2}
-            />
-            <div className="leading-tight">
-              <div className="text-[12px] font-medium text-[#e5e7eb]">考试总剩余时间</div>
-              <div
-                className={`font-mono text-[16px] font-bold tracking-wider ${
-                  isLowTime ? 'text-[#fca5a5]' : 'text-white'
+            {/* Center: Clock Icon + Remaining Time HH:MM:SS */}
+            <div className="flex items-center gap-2.5">
+              <Clock
+                className={`w-[30px] h-[30px] shrink-0 ${
+                  isLowTime ? 'text-[#f87171] animate-pulse' : 'text-white'
                 }`}
-              >
-                {formatClockHMS(remainingSec)}
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Progress Capsule Bar + Brick Red Finish Button */}
-          <div className="flex items-center gap-4 sm:gap-5">
-            <div className="hidden md:flex flex-col items-center gap-1 w-[150px]">
-              <div className="w-full h-[14px] rounded-full bg-[#eef2f6] overflow-hidden shadow-inner p-[1px]">
+                strokeWidth={2.1}
+              />
+              <div className="leading-[1.28]">
+                <div className="text-[13px] font-semibold text-white">考试总剩余时间</div>
                 <div
-                  className="h-full rounded-full bg-[#0066cc] transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-              <div className="text-[12px] text-[#e5e7eb] font-medium leading-none">
-                进度 {progressPct}%
+                  className={`text-[14px] font-normal tracking-wide tabular-nums ${
+                    isLowTime ? 'text-[#fca5a5] font-semibold' : 'text-[#f3f4f6]'
+                  }`}
+                >
+                  {formatClockHMS(remainingSec)}
+                </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowSubmitModal(true)}
-              disabled={loading}
-              className="h-[42px] px-6 sm:px-8 rounded-[4px] bg-[#d9443a] hover:bg-[#c0392f] active:bg-[#a93226] text-white text-[15px] font-bold tracking-wide shadow-sm transition cursor-pointer shrink-0"
-            >
-              完成考试
-            </button>
-          </div>
-        </header>
+            {/* Right: White/Blue Capsule Progress + Coral Red Finish Button */}
+            <div className="flex items-center gap-5 sm:gap-6">
+              <div className="hidden sm:flex flex-col items-center gap-[5px] w-[136px]">
+                <div className="w-full h-[14px] rounded-full bg-white overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#0062e3] transition-all duration-200"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+                <div className="text-[11px] text-[#e5e7eb] leading-none">
+                  进度 {progressPct}%
+                </div>
+              </div>
 
-        {/* Layer 2: Signature Prometric Blue Exam & Candidate Info Strip */}
-        <div className="bg-[#0052cc] text-white min-h-[32px] px-4 sm:px-6 py-1 flex items-center justify-between gap-4 text-[13px] shrink-0 shadow-xs">
-          <div className="flex items-center gap-2 truncate">
-            <span className="font-bold shrink-0">考试:</span>
-            <span className="truncate font-medium tracking-wide">
-              腾讯云 FDE (TCCP) 认证模拟考 · {activeExam.paper.title}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="font-bold">考生:</span>
-            <span className="font-mono font-semibold tracking-wide">
-              {candidateName.trim() || 'TCCP-FDE-CANDIDATE'}
-            </span>
-          </div>
-        </div>
+              <button
+                type="button"
+                title="完成考试"
+                onClick={() => setShowSubmitModal(true)}
+                disabled={loading}
+                className="prometric-finish-btn h-[40px] w-[156px] sm:w-[178px] text-[14px] font-medium tracking-wide cursor-pointer shrink-0 flex items-center justify-center"
+              >
+                完成考试
+              </button>
+            </div>
+          </header>
 
-        {/* Main Testing Center Workspace */}
-        <div className="flex-1 min-h-0 flex justify-center overflow-hidden px-3 sm:px-6 pt-3 pb-2">
-          <div className="w-full max-w-[1220px] h-full flex gap-0 items-stretch min-h-0">
-            {/* Left Vertical Question Number Tabs (Surpass Style) */}
-            <aside className="w-[74px] shrink-0 overflow-y-auto pr-1 py-1 flex flex-col items-start gap-1.5">
+          {/* Layer 2: Signature Prometric Solid Blue Exam & Candidate Bar (#0058E6) */}
+          <div className="prometric-subbar h-[28px] px-4 sm:px-5 flex items-center justify-between gap-4 text-[13px] shrink-0">
+            <div className="flex items-center gap-2 truncate">
+              <span className="font-bold shrink-0">考试:</span>
+              <span className="truncate font-normal">
+                {activeExam.paper.title}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="font-bold">考生:</span>
+              <span className="font-normal tracking-wide">
+                {candidateName.trim() || 'TCCP-FDE-CANDIDATE'}
+              </span>
+            </div>
+          </div>
+
+          {/* Main Pure White Testing Area: Left Vertical Tabs + Right Rounded-TL Paper Box */}
+          <div className="flex-1 min-h-0 flex items-stretch bg-white pt-[6px] pl-[10px] pr-[6px] gap-[8px] overflow-hidden">
+            {/* Left Vertical Question Tabs on Pure White Rail */}
+            <aside className="w-[72px] shrink-0 overflow-y-auto pt-[2px] pb-4 flex flex-col items-start gap-[5px] bg-white">
               {activeExam.questions.map((item, idx) => {
                 const isAnswered = (answers[item.id] || []).length > 0;
                 const isCurrent = idx === currentIdx;
@@ -672,13 +671,13 @@ export default function MockExamView({
                     }}
                     type="button"
                     onClick={() => goToExamQuestion(idx)}
-                    title={`第 ${idx + 1} 题（${isAnswered ? '已答' : '未答'}${isFlag ? ' · 已标记' : ''}）`}
+                    title={`试题 ${idx + 1}（${isAnswered ? '已答' : '未答'}${isFlag ? ' · 已标记' : ''}）`}
                     className={classes}
                   >
                     <span>{idx + 1}</span>
                     {isFlag && (
                       <span
-                        className="absolute top-[2px] right-[4px] w-2 h-2 rounded-full bg-[#fbbf24] ring-1 ring-black/20"
+                        className="absolute top-[2px] right-[4px] w-[7px] h-[7px] rounded-full bg-[#fbbf24]"
                         aria-label="已标记"
                       />
                     )}
@@ -687,39 +686,22 @@ export default function MockExamView({
               })}
             </aside>
 
-            {/* Right Pure White Exam Paper Area */}
-            <section className="prometric-card flex-1 min-w-0 h-full border rounded-[2px] shadow-xs flex flex-col overflow-hidden">
-              <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-6 sm:py-8">
-                {/* Light Gray Question Stem Banner with Authentic <单选题> / <多选题> Prefix */}
-                <div className="prometric-stem px-5 py-4 rounded-[2px] text-[16px] sm:text-[17px] leading-relaxed font-normal">
-                  <span className="font-semibold text-[#1f2937] mr-1">
-                    {q.type === 'single' ? '<单选题>' : '<多选题>'}
-                  </span>
+            {/* Right Paper Container (Signature top-left 10px radius + crisp 1px #D5DBE3 border) */}
+            <section className="prometric-paper-frame flex-1 min-w-0 h-full flex flex-col overflow-hidden">
+              <div className="flex-1 overflow-y-auto px-6 sm:px-7 pt-5 pb-8">
+                {/* Light Gray Stem Strip: Clean <单选题>/<多选题> inline prefix, zero clutter */}
+                <div className="prometric-stem px-4 py-4 text-[15px] leading-[1.7]">
+                  <span>{q.type === 'single' ? '<单选题>' : '<多选题>'}</span>
                   <span>{q.question}</span>
                 </div>
 
-                {/* Secondary subtle metadata line inside paper */}
-                <div className="mt-2.5 px-1 flex items-center justify-between text-[12px] text-[#6b7280]">
-                  <span>
-                    {q.type === 'single'
-                      ? `本题为单项选择题（${activeExam.paper.singlePoints || 1.5} 分），请选择唯一正确答案`
-                      : `本题为多项选择题（${activeExam.paper.multiplePoints || 2} 分），少选、错选、漏选均不得分`}
-                  </span>
-                  {flagged[q.id] && (
-                    <span className="inline-flex items-center gap-1 text-[#b45309] font-semibold">
-                      <Flag className="w-3.5 h-3.5 fill-[#f59e0b] text-[#d97706]" />
-                      已标记待复查
-                    </span>
-                  )}
-                </div>
-
-                {/* Options: External A/B/C/D Letter + Full-Width Thick-Border Box (Gold Highlight on Select) */}
-                <div className="mt-6 space-y-4">
+                {/* Options: External Gray Letter + Sharp Rectangular Thick-Border Boxes */}
+                <div className="mt-6 space-y-[15px] pl-1 pr-0 sm:pr-2">
                   {Object.entries(q.options).map(([key, text]) => {
                     const isSelected = userAns.includes(key);
                     return (
-                      <div key={key} className="flex items-stretch gap-4">
-                        <div className="w-6 pt-3.5 text-center text-[15px] font-medium text-[#4b5563] shrink-0">
+                      <div key={key} className="flex items-start gap-4">
+                        <div className="w-4 pt-[15px] text-center text-[14px] font-normal text-[#666666] shrink-0">
                           {key}
                         </div>
                         <button
@@ -728,7 +710,7 @@ export default function MockExamView({
                             e.currentTarget.blur();
                             handleSelect(q, key);
                           }}
-                          className={`flex-1 text-left px-5 py-3.5 rounded-[2px] text-[15px] sm:text-[16px] leading-relaxed cursor-pointer ${
+                          className={`flex-1 min-h-[54px] text-left px-4 py-3.5 text-[14.5px] leading-[1.6] cursor-pointer ${
                             isSelected ? 'prometric-option-selected' : 'prometric-option'
                           }`}
                         >
@@ -739,83 +721,78 @@ export default function MockExamView({
                   })}
                 </div>
               </div>
+
+              {/* Minimal Surpass Footer Strip inside Exam Window */}
+              <footer className="bg-[#f4f6f9] border-t border-[#d5dbe3] px-5 h-[44px] flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                    className={`inline-flex items-center gap-1 h-[28px] px-2.5 rounded-[3px] border text-[12px] cursor-pointer transition ${
+                      flagged[q.id]
+                        ? 'bg-[#fff9db] border-[#d4a017] text-[#92400e] font-semibold'
+                        : 'bg-white border-[#c4cdd8] text-[#4b5563] hover:bg-[#eef2f6]'
+                    }`}
+                  >
+                    <Flag
+                      className={`w-3 h-3 ${flagged[q.id] ? 'fill-[#d4a017] text-[#b45309]' : ''}`}
+                    />
+                    {flagged[q.id] ? '已标记' : '标记'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowOverviewModal(true)}
+                    className="inline-flex items-center gap-1 h-[28px] px-2.5 rounded-[3px] border border-[#c4cdd8] bg-white hover:bg-[#eef2f6] text-[#4b5563] text-[12px] cursor-pointer"
+                  >
+                    <LayoutGrid className="w-3 h-3" />
+                    题卡 ({answeredTotal}/{totalCount})
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowExitModal(true)}
+                    className="h-[28px] px-2 text-[12px] text-[#6b7280] hover:text-[#1f2937] cursor-pointer"
+                  >
+                    退出
+                  </button>
+                </div>
+
+                <div className="hidden md:block text-[11px] text-[#8c95a6]">
+                  快捷：A–D 选答 · ← / → 切题 · F 标记
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => goToExamQuestion(currentIdx - 1)}
+                    disabled={currentIdx === 0}
+                    className="inline-flex items-center gap-0.5 h-[30px] px-3.5 rounded-[3px] border border-[#b8c2cf] bg-white hover:bg-[#eef2f6] text-[#374151] text-[12px] font-medium disabled:opacity-40 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" /> 上一题
+                  </button>
+                  {currentIdx < totalCount - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => goToExamQuestion(currentIdx + 1)}
+                      className="inline-flex items-center gap-0.5 h-[30px] px-4 rounded-[3px] bg-[#0058e6] hover:bg-[#0046b8] text-white text-[12px] font-medium cursor-pointer"
+                    >
+                      下一题 <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowSubmitModal(true)}
+                      className="inline-flex items-center gap-0.5 h-[30px] px-4 rounded-[3px] bg-[#df4c41] hover:bg-[#9e534c] text-white text-[12px] font-medium cursor-pointer"
+                    >
+                      完成考试
+                    </button>
+                  )}
+                </div>
+              </footer>
             </section>
           </div>
         </div>
-
-        {/* Bottom Testing-Center Control Bar */}
-        <footer className="bg-[#dfe5ec] border-t border-[#c4cdd8] px-4 sm:px-6 h-[52px] flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
-              className={`inline-flex items-center gap-1.5 h-[34px] px-3 rounded-[4px] border text-[13px] font-semibold transition cursor-pointer ${
-                flagged[q.id]
-                  ? 'bg-[#fef3c7] border-[#d97706] text-[#92400e]'
-                  : 'bg-white border-[#9ca3af] text-[#374151] hover:bg-[#f3f4f6]'
-              }`}
-            >
-              <Flag className={`w-3.5 h-3.5 ${flagged[q.id] ? 'fill-[#f59e0b] text-[#d97706]' : ''}`} />
-              {flagged[q.id] ? '取消标记' : '标记本题'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowOverviewModal(true)}
-              className="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-[4px] border border-[#9ca3af] bg-white hover:bg-[#f3f4f6] text-[#374151] text-[13px] font-semibold transition cursor-pointer"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              答题总览
-              <span className="text-[11px] font-mono text-[#0052cc]">
-                ({answeredTotal}/{totalCount})
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowExitModal(true)}
-              className="inline-flex items-center gap-1 h-[34px] px-3 rounded-[4px] border border-transparent hover:bg-[#cbd5e1]/60 text-[#4b5563] text-[13px] font-medium transition cursor-pointer"
-            >
-              退出考场
-            </button>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-3 text-[12px] text-[#4b5563]">
-            <span>快捷操作：A–D 选答 · ← / → 切题 · F 标记复查</span>
-            <span className="text-[#9ca3af]">|</span>
-            <span>
-              已答 <b>{answeredTotal}</b> · 未答 <b>{unansweredTotal}</b> · 标记 <b>{flaggedTotal}</b>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => goToExamQuestion(currentIdx - 1)}
-              disabled={currentIdx === 0}
-              className="inline-flex items-center gap-1 h-[34px] px-4 rounded-[4px] border border-[#9ca3af] bg-white hover:bg-[#f3f4f6] text-[#1f2937] text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" /> 上一题
-            </button>
-            {currentIdx < totalCount - 1 ? (
-              <button
-                type="button"
-                onClick={() => goToExamQuestion(currentIdx + 1)}
-                className="inline-flex items-center gap-1 h-[34px] px-5 rounded-[4px] bg-[#0052cc] hover:bg-[#0041a3] text-white text-[13px] font-semibold transition cursor-pointer"
-              >
-                下一题 <ChevronRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowSubmitModal(true)}
-                className="inline-flex items-center gap-1 h-[34px] px-5 rounded-[4px] bg-[#d9443a] hover:bg-[#c0392f] text-white text-[13px] font-bold transition cursor-pointer"
-              >
-                完成考试
-              </button>
-            )}
-          </div>
-        </footer>
 
         {/* Modal 1: Prometric Style Finish Exam Confirmation */}
         {showSubmitModal && (
