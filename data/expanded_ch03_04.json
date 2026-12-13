@@ -46,7 +46,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "在运维工单自动分类 Prompt 设计中，遇到工单描述过于简略、信息不足无法归类时，教材示例采用的兜底设计是？",
+    "question": "在运维工单自动分类 Prompt 设计中，遇到工单描述过于简略、信息不足无法归类时，最合理的兜底设计是？",
     "options": {
       "A": "要求模型根据经验猜测一个最可能的故障类别",
       "B": "要求模型直接返回空字符串并终止接口调用",
@@ -65,7 +65,7 @@
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "在教材给出的 128K token 上下文预算分配建议中，哪两部分属于每轮相对固定的基础开销？",
+    "question": "在 128K token 上下文预算分配建议中，哪两部分属于每轮相对固定的基础开销？",
     "options": {
       "A": "RAG 检索片段与历史对话摘要",
       "B": "系统 Prompt + 规则，以及工具定义 + API Schema",
@@ -84,7 +84,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "某运维 Agent 调用监控接口后返回一个包含大量 `metadata` 和 `requestId` 的超大 JSON，直接喂给模型会严重挤占窗口。按教材建议，应如何处理？",
+    "question": "某运维 Agent 调用监控接口后返回一个包含大量 `metadata` 和 `requestId` 的超大 JSON，直接喂给模型会严重挤占窗口。最推荐的处理方式是？",
     "options": {
       "A": "先做字段裁剪，只保留模型决策所需的业务字段再塞入",
       "B": "将完整 JSON 原样塞入，确保不丢失任何系统元数据",
@@ -103,7 +103,7 @@
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "为什么教材特别提醒「不要为了省钱而用摘要替代所有历史对话原文」？",
+    "question": "为什么在上下文管理中特别提醒「不要为了省钱而用摘要替代所有历史对话原文」？",
     "options": {
       "A": "大模型无法理解任何形式的文本摘要",
       "B": "生成摘要消耗的 Token 必然高于保留全部原文",
@@ -141,7 +141,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "在智能运维诊断 Agent 的错误处理设计中，如果模型偶发输出了非 JSON 格式的文本，教材示例给出的标准兜底方案是？",
+    "question": "在智能运维诊断 Agent 的错误处理设计中，如果模型偶发输出了非 JSON 格式的文本，标准的兜底方案是？",
     "options": {
       "A": "直接将原始非 JSON 文本透传给客户前端页面",
       "B": "重试 1 次，若仍失败则返回固定兜底模板",
@@ -198,7 +198,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "某企业客服人员登录工作台后，通过聊天框实时调用连接内部知识库的 Agent。按教材「有没有人在场」的选型标准，首选哪种 MCP 认证方式？",
+    "question": "某企业客服人员登录工作台后，通过聊天框实时调用连接内部知识库的 Agent。按「有没有人在场」的选型标准，首选哪种 MCP 认证方式？",
     "options": {
       "A": "静态 PAT（Personal Access Token）",
       "B": "OAuth 2.0 隐式流",
@@ -236,7 +236,7 @@
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "第 3 章开篇将 FDE 构建稳定 AI 系统拆解为「四根支柱加一个安全底座」。以下关于各支柱解决问题的对应关系中，正确的有哪些？",
+    "question": "FDE 构建稳定 AI 系统的工程体系可拆解为「四根支柱加一个安全底座」。以下关于各支柱解决问题的对应关系中，正确的有哪些？",
     "options": {
       "A": "Prompt 工程——怎么把话说明白",
       "B": "上下文管理——怎么微调大模型底层参数",
@@ -255,7 +255,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "在智能运维诊断 Agent 的工程实现中，下列哪些措施属于教材示例中的「输入侧护栏」或「错误处理」？",
+    "question": "在智能运维诊断 Agent 的工程实现中，下列哪些措施属于「输入侧护栏」或「错误处理」？",
     "options": {
       "A": "检测到用户输入包含密码或密钥时，先脱敏再交给模型处理",
       "B": "检测到提问超出运维业务范围（如问天气）时拒绝并提示范围",
@@ -274,7 +274,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "在教材给出的运维诊断 Agent Loop 实际配置中，下列哪些高风险操作被列入 `human_in_the_loop` 人工关卡，触发时必须暂停等待人工确认？",
+    "question": "在运维诊断 Agent Loop 生产配置中，下列哪些高风险操作应列入 `human_in_the_loop` 人工关卡，触发时必须暂停等待人工确认？",
     "options": {
       "A": "`get_server_logs`（只读拉取服务器日志）",
       "B": "`restart_server`（重启服务器）",
@@ -293,7 +293,7 @@
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 3,
-    "question": "关于 MCP 认证选型的前提判断与三种方案的适用边界，下列哪些说法符合教材内容？",
+    "question": "关于 MCP 认证选型的前提判断与三种方案的适用边界，下列哪些说法是正确的？",
     "options": {
       "A": "选型前需分清「以用户身份访问」还是「以服务身份访问」",
       "B": "协议版本 OAuth 2.1 只能用于有人在场的场景，与凭据类型强绑定",
@@ -312,7 +312,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "某 FDE 将定时任务使用的 PAT 令牌直接硬编码进配置文件并提交到了代码库，且超过一年未更换。按教材「令牌管理四件事」，这直接违背了哪两个环节？",
+    "question": "某 FDE 将定时任务使用的 PAT 令牌直接硬编码进配置文件并提交到了代码库，且超过一年未更换。按「令牌管理四件事」，这直接违背了哪两个环节？",
     "options": {
       "A": "存——应存到密钥管理服务或环境变量，禁止硬编码在代码里",
       "B": "轮——应定期轮换令牌，避免一个令牌用一年导致泄露窗口期无限长",
@@ -331,7 +331,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "某 FDE 同时负责客户 A 的工单分析和客户 B 的招标调研，却一直在一个 WorkBuddy 对话窗口里来回切换提问，导致输出内容互相混淆。按教材建议，正确做法是？",
+    "question": "某 FDE 同时负责客户 A 的工单分析和客户 B 的招标调研，却一直在一个 WorkBuddy 对话窗口里来回切换提问，导致输出内容互相混淆。正确的做法是？",
     "options": {
       "A": "在任务区坚持「一个客户场景开一个任务」，保持上下文不串味",
       "B": "把两个客户的全部资料合并到同一个本地文件夹里统一处理",
@@ -369,7 +369,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "以下哪条开场指令最符合教材倡导的「发挥 WorkBuddy 桌面客户端能力、第一句话就是完整任务」的原则？",
+    "question": "以下哪条开场指令最符合「发挥 WorkBuddy 桌面客户端能力、第一句话就是完整任务」的原则？",
     "options": {
       "A": "「你好，请介绍一下你能做什么？」",
       "B": "「把这份本地需求文档拆成开发任务清单，输出 Excel」",
@@ -388,7 +388,7 @@
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "使用命令行 `npx skills find` 在 SkillHub 搜索现成技能时，教材给出的提升搜索精准度的实用技巧是？",
+    "question": "使用命令行 `npx skills find` 在 SkillHub 搜索现成技能时，提升搜索精准度的实用技巧是？",
     "options": {
       "A": "尽量只输入单个宽泛动词以扩大匹配范围",
       "B": "必须输入完整的 Git 仓库 URL 才能搜索",
@@ -407,7 +407,7 @@
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "通过命令行 `npx skills add <owner/repo@skill> -g -y` 完成全局技能安装后，教材给出的验证已装技能的本地目录路径是？",
+    "question": "通过命令行 `npx skills add <owner/repo@skill> -g -y` 完成全局技能安装后，用于验证已装技能的本地目录路径是？",
     "options": {
       "A": "`~/.workbuddy/skills/`",
       "B": "`/etc/workbuddy/plugins/`",
@@ -483,7 +483,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "某 FDE 填完专属专家的人设、能力、流程和输出规范后，准备注册到「我的专家」并打包发给客户。在此之前，教材要求必须先做哪一步？",
+    "question": "某 FDE 填完专属专家的人设、能力、流程和输出规范后，准备注册到「我的专家」并打包发给客户。在此之前，必须先做哪一步？",
     "options": {
       "A": "运行校验脚本，确认无 `[TODO]` 占位符残留且字段合规",
       "B": "立即上传到公开 SkillHub 社区进行公测",
@@ -502,7 +502,7 @@
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "在企业管理后台「上传企业专家」时，关于可选字段「头像」与「描述」的规格要求，以下哪项符合教材说明？",
+    "question": "在企业管理后台「上传企业专家」时，关于可选字段「头像」与「描述」的规格要求，以下哪项是正确的？",
     "options": {
       "A": "头像仅支持 `.ico` 格式且不能超过 64KB",
       "B": "头像推荐 1024×1024，描述不限字数",
@@ -540,7 +540,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "某客户日常办公已全面使用企业微信、腾讯文档、腾讯会议和 TAPD。FDE 在规划连接器接入方案时，教材建议优先选用哪类连接器？",
+    "question": "某客户日常办公已全面使用企业微信、腾讯文档、腾讯会议和 TAPD。FDE 在规划连接器接入方案时，建议优先选用哪类连接器？",
     "options": {
       "A": "要求客户先全部自研一套新的 MCP 自定义服务器",
       "B": "优先接入海外第三方开源连接器替代客户现有工具",
@@ -597,7 +597,7 @@
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "教材刻意将第 4 章「WorkBuddy 上手实操」排在后续方法论章节之前，主要原因包括哪些？",
+    "question": "在 FDE 能力培养路径中，为什么强调先上手「WorkBuddy 实操」再深入系统方法论，主要原因包括哪些？",
     "options": {
       "A": "后续方法论要求「Demo 是唯一有效的沟通语言」和「第一天就接真实数据」，必须先具备动手能力",
       "B": "不先学会与 AI 闲聊寒暄就无法理解业务场景",
@@ -692,7 +692,7 @@
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "关于第 4 章「4 小时跑通完整闭环」演练的实操要点与交付物自检，下列哪些做法符合教材指导？",
+    "question": "关于「4 小时跑通完整闭环」演练的实操要点与交付物自检，下列哪些做法是正确的？",
     "options": {
       "A": "选题应挑真实工作里每周都要重复做的一件小事，不要用假想场景",
       "B": "第 3 小时应把前两小时反复交代三遍以上的规则固化写进 `SKILL.md`",
