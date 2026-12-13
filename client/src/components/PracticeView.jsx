@@ -19,6 +19,7 @@ import {
   toOriginalAnswer,
   toDisplayAnswer,
   formatOptionMapHint,
+  remapExplanationOptions,
 } from '../utils/shuffleOptions';
 
 const SOURCE_LABELS = {
@@ -619,11 +620,14 @@ export default function PracticeView({
                 <div className="text-xs sm:text-[13px] text-slate-700 leading-relaxed pt-1 border-t border-black/5 space-y-1">
                   <div>
                     <span className="font-semibold text-slate-900">解析：</span>
-                    {currentResult.explanation || '暂无解析'}
+                    {remapExplanationOptions(currentResult.explanation, currentQ) || '暂无解析'}
                   </div>
                   {formatOptionMapHint(currentQ) && (
-                    <div className="text-[11px] text-slate-400">
-                      选项已随机打乱（{formatOptionMapHint(currentQ)}），解析若提及选项字母请对照原选项
+                    <div
+                      className="text-[11px] text-slate-400"
+                      title={`选项映射：${formatOptionMapHint(currentQ)}`}
+                    >
+                      选项已随机打乱 · 解析中的选项字母已自动同步匹配当前顺序
                     </div>
                   )}
                 </div>
