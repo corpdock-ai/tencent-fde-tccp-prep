@@ -878,7 +878,7 @@ app.post('/api/exams/submit', (req, res) => {
 
 app.get('/api/exams/history', (_req, res) => {
   const rows = db.prepare(`
-    SELECT * FROM exam_sessions ORDER BY id DESC LIMIT 30
+    SELECT * FROM exam_sessions ORDER BY id DESC LIMIT 500
   `).all();
   res.json(
     rows.map((r) => ({

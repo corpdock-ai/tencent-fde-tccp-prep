@@ -19,6 +19,7 @@ export default function DashboardView({
   onStartWrongPractice,
   onStartOfficialPractice,
   onStartPaperExam,
+  onReviewExam,
   onOpenKnowledge,
   onNavigate,
 }) {
@@ -312,14 +313,16 @@ export default function DashboardView({
           ) : (
             <div className="space-y-2.5">
               {recentExams.map((ex) => (
-                <div
+                <button
                   key={ex.id}
-                  className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 flex items-center justify-between gap-2"
+                  type="button"
+                  onClick={() => onReviewExam?.(ex.id)}
+                  className="w-full text-left rounded-xl border border-slate-100 bg-slate-50/70 hover:border-blue-300 hover:bg-blue-50/40 p-3 flex items-center justify-between gap-2 transition cursor-pointer"
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-slate-800 truncate">{ex.title}</div>
                     <div className="text-[11px] text-slate-400 mt-0.5">
-                      {ex.created_at} · 对 {ex.correct_count}/{ex.total_questions}
+                      {ex.created_at} · 对 {ex.correct_count}/{ex.total_questions} · 点击复盘 →
                     </div>
                   </div>
                   <span
@@ -331,7 +334,7 @@ export default function DashboardView({
                   >
                     {ex.score}分
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           )}

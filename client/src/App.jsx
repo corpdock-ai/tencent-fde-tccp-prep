@@ -36,6 +36,7 @@ export default function App() {
   const [practiceFilters, setPracticeFilters] = useState(null);
   const [knowledgeChapterId, setKnowledgeChapterId] = useState(1);
   const [pendingPaperId, setPendingPaperId] = useState(null);
+  const [pendingReviewSessionId, setPendingReviewSessionId] = useState(null);
   const [error, setError] = useState('');
   const [darkMode, setDarkMode] = useState(() =>
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
@@ -192,6 +193,10 @@ export default function App() {
               setPendingPaperId(paperId);
               setTab('exam');
             }}
+            onReviewExam={(sessionId) => {
+              setPendingReviewSessionId(sessionId);
+              setTab('exam');
+            }}
             onOpenKnowledge={(chapterId) => {
               setKnowledgeChapterId(Number(chapterId));
               setTab('knowledge');
@@ -272,7 +277,13 @@ export default function App() {
             papers={papers}
             pendingPaperId={pendingPaperId}
             onClearPendingPaper={() => setPendingPaperId(null)}
+            pendingReviewSessionId={pendingReviewSessionId}
+            onClearPendingReviewSession={() => setPendingReviewSessionId(null)}
             onExamFinished={refreshData}
+            onOpenKnowledge={(chapterId) => {
+              setKnowledgeChapterId(Number(chapterId));
+              setTab('knowledge');
+            }}
           />
         )}
 
