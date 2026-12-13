@@ -247,6 +247,18 @@ npm start
 
 ---
 
+---
+
+## corpdock-ai 开源生态
+
+欢迎关注 **[corpdock-ai](https://github.com/corpdock-ai)** 开源组织的全部自托管 AI 基础设施项目：
+
+- **[CorpDock（企坞）](https://github.com/corpdock-ai/corpdock)** — 开源企业级 AI Agent 办公工作台（`Go 1.26` · `React 19` · `pgvector` · 断网容器沙箱 · 飞书/钉钉/企业微信三端融合）
+- **[DockBridge（坞桥）](https://github.com/corpdock-ai/dockbridge)** — 100% 开源零 Hook 企业微信自托管无障碍 IM 网关（原生 `Kotlin` · `Go` WebSocket Hub · 多模态 Agent 桥接）
+- **[tencent-fde-tccp-prep](https://github.com/corpdock-ai/tencent-fde-tccp-prep)** — 腾讯云人工智能前沿部署工程师（FDE / TCCP）开源刷题与模拟考试系统（800 题全开源 · Docker 一键部署）
+
+---
+
 ## 📜 开源协议与免责声明
 
 - 本项目源码、公开题库与整理版笔记均采用 **[MIT License](./LICENSE)** 开源，欢迎自由使用、修改、二次开发与分享。
