@@ -1,0 +1,22 @@
+services:
+  fde-tccp-prep:
+    # Build from local source (default for git clone users)
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Or pull the prebuilt multi-arch image directly from GHCR:
+    # image: ghcr.io/corpdock-ai/tencent-fde-tccp-prep:latest
+    container_name: tencent-fde-tccp-prep
+    ports:
+      - "${PORT:-3001}:3001"
+    volumes:
+      # Persist your SQLite study progress, wrong-answer book, and mock exam history
+      - fde_exam_data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+
+volumes:
+  fde_exam_data:

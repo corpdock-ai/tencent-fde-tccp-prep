@@ -1,0 +1,705 @@
+[
+  {
+    "question_code": "CH03-021",
+    "chapter": 3,
+    "section": "3.1 Prompt 工程——把要求写成模型能执行的规格",
+    "keyPoint": "约束（Constraint）用于定界，防止模型自创类别或臆造信息",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "某工单分类 Prompt 已写明角色、指令和输出 JSON 格式，但上线后模型偶尔会自创新类别或编造工单中未出现的信息。这最主要是缺少了 Prompt 五要素中的哪一项？",
+    "options": {
+      "A": "约束（Constraint）",
+      "B": "角色（Role）",
+      "C": "示例（Example）",
+      "D": "输出格式（Format）"
+    },
+    "answer": "A",
+    "explanation": "教材 3.1 指出，约束（Constraint）用于「定界」，明确什么不能干及边界在哪（如不得自创类别、不得编造未出现的信息），缺少约束时模型会按自身默认值自由发挥。"
+  },
+  {
+    "question_code": "CH03-022",
+    "chapter": 3,
+    "section": "3.1 Prompt 工程——把要求写成模型能执行的规格",
+    "keyPoint": "Prompt 五要素中示例（Example）的作用是定标",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "Prompt 五要素口诀「角色定调、指令定事、约束定界、示例定标、格式定形」中，「示例定标」解决的核心问题是？",
+    "options": {
+      "A": "限定模型只能使用哪些外部工具接口",
+      "B": "规定模型扮演的行业专家身份与语气",
+      "C": "强制限制模型单次生成的最大 Token 数量",
+      "D": "通过输入→输出样例向模型展示「好的样子长什么样」"
+    },
+    "answer": "D",
+    "explanation": "教材 3.1 表格明确说明：示例（Example）回答「好的样子长什么样？」，通过给出输入→输出样例为模型树立标准（定标）。"
+  },
+  {
+    "question_code": "CH03-023",
+    "chapter": 3,
+    "section": "3.1 Prompt 工程——把要求写成模型能执行的规格",
+    "keyPoint": "在 Prompt 约束中为信息不足场景设计明确兜底路径",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在运维工单自动分类 Prompt 设计中，遇到工单描述过于简略、信息不足无法归类时，教材示例采用的兜底设计是？",
+    "options": {
+      "A": "要求模型根据经验猜测一个最可能的故障类别",
+      "B": "要求模型直接返回空字符串并终止接口调用",
+      "C": "要求输出「其他」并在 reason 字段说明原因",
+      "D": "要求模型自行创建一个名为「待补充」的新类别"
+    },
+    "answer": "C",
+    "explanation": "教材 3.1 示例在约束中明确规定：只能从五个枚举类别中选一个，不得自创类别；如果信息不足无法判断，输出「其他」并在 reason 字段说明原因，从而消除模糊空间。"
+  },
+  {
+    "question_code": "CH03-024",
+    "chapter": 3,
+    "section": "3.2 上下文管理——选而不是全塞",
+    "keyPoint": "128K 上下文预算中系统 Prompt 与工具定义属于固定开销",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在教材给出的 128K token 上下文预算分配建议中，哪两部分属于每轮相对固定的基础开销？",
+    "options": {
+      "A": "RAG 检索片段与历史对话摘要",
+      "B": "系统 Prompt + 规则，以及工具定义 + API Schema",
+      "C": "当前用户输入与工具返回结果",
+      "D": "全量知识库与模型输出预留空间"
+    },
+    "answer": "B",
+    "explanation": "教材 3.2 的 128K 预算分配明确标出：系统 Prompt + 规则（5K）和工具定义 + API Schema（3K）为固定开销，其余为按需、滚动更新或动态变化部分。"
+  },
+  {
+    "question_code": "CH03-025",
+    "chapter": 3,
+    "section": "3.2 上下文管理——选而不是全塞",
+    "keyPoint": "大 JSON 工具返回应先裁剪冗余元数据再塞入上下文",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "某运维 Agent 调用监控接口后返回一个包含大量 `metadata` 和 `requestId` 的超大 JSON，直接喂给模型会严重挤占窗口。按教材建议，应如何处理？",
+    "options": {
+      "A": "先做字段裁剪，只保留模型决策所需的业务字段再塞入",
+      "B": "将完整 JSON 原样塞入，确保不丢失任何系统元数据",
+      "C": "把 JSON 压缩为单行文本后直接替代系统 Prompt",
+      "D": "放弃调用该监控工具，改为人工口头转述"
+    },
+    "answer": "A",
+    "explanation": "教材 3.2 指出：工具返回结果按需塞，若是大 JSON 应先做字段裁剪再塞——只留模型决策需要的字段，砍掉 metadata、requestId 等对任务无意义的冗余字段。"
+  },
+  {
+    "question_code": "CH03-026",
+    "chapter": 3,
+    "section": "3.2 上下文管理——选而不是全塞",
+    "keyPoint": "不可用摘要替代近期原文，避免关键证据细节丢失",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "为什么教材特别提醒「不要为了省钱而用摘要替代所有历史对话原文」？",
+    "options": {
+      "A": "大模型无法理解任何形式的文本摘要",
+      "B": "生成摘要消耗的 Token 必然高于保留全部原文",
+      "C": "关键证据往往藏在原文细节里，过早摘要会导致关键信息丢失",
+      "D": "摘要会破坏系统 Prompt 的 JSON 输出格式要求"
+    },
+    "answer": "C",
+    "explanation": "教材 3.2 风险提示明确指出：如果关键证据在原文细节里，摘要会丢失信息；正确做法是远距离历史（3 轮以前）做摘要，近 3 轮保留原文。"
+  },
+  {
+    "question_code": "CH03-027",
+    "chapter": 3,
+    "section": "3.3 Harness 构建——把模型包成可运行的系统",
+    "keyPoint": "输入输出契约（Schema 校验）解决客户系统集成格式匹配问题",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "某 FDE 将智能诊断 Agent 接入客户现有工单系统时，因模型返回的字段名和数据类型频繁变动导致下游接口解析失败。这说明 Harness 缺少哪项关键保障？",
+    "options": {
+      "A": "工具接入",
+      "B": "可观测监控",
+      "C": "护栏门禁",
+      "D": "输入输出契约（Schema 校验）"
+    },
+    "answer": "D",
+    "explanation": "教材 3.3 指出，输入输出契约用于定义输入 Schema 和输出 Schema 的校验，没有它会导致客户系统集成时格式不匹配。"
+  },
+  {
+    "question_code": "CH03-028",
+    "chapter": 3,
+    "section": "3.3 Harness 构建——把模型包成可运行的系统",
+    "keyPoint": "模型输出非 JSON 时的错误处理兜底策略",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在智能运维诊断 Agent 的错误处理设计中，如果模型偶发输出了非 JSON 格式的文本，教材示例给出的标准兜底方案是？",
+    "options": {
+      "A": "直接将原始非 JSON 文本透传给客户前端页面",
+      "B": "重试 1 次，若仍失败则返回固定兜底模板",
+      "C": "自动清空全部上下文并重启客户服务器",
+      "D": "无限重试直到模型输出合法 JSON 为止"
+    },
+    "answer": "B",
+    "explanation": "教材 3.3 错误处理示例明确给出了模型输出非 JSON 的兜底策略：「重试 1 次，仍失败则返回固定兜底模板」。"
+  },
+  {
+    "question_code": "CH03-029",
+    "chapter": 3,
+    "section": "3.3 Harness 构建——把模型包成可运行的系统",
+    "keyPoint": "可观测中指标（Metrics）用于量化系统健康度",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "在 Harness 可观测的三个维度（日志、Trace、指标）中，团队想持续跟踪「调用成功率、平均耗时、Token 消耗和置信度分布」来量化系统健康度，应主要依赖哪个维度？",
+    "options": {
+      "A": "指标（Metrics）",
+      "B": "Trace",
+      "C": "日志（Logs）",
+      "D": "护栏门禁"
+    },
+    "answer": "A",
+    "explanation": "教材 3.3 可观测三维度表明确区分：日志用于出问题回溯，Trace 用于定位每步耗时瓶颈，指标记录调用成功率、平均耗时、Token 消耗、置信度分布，用于量化系统健康度。"
+  },
+  {
+    "question_code": "CH03-030",
+    "chapter": 3,
+    "section": "3.4 Loop 循环——Agent 怎么转圈、什么时候停",
+    "keyPoint": "错误次数限制防止工具反复失败空烧 Token",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "某诊断 Agent 在运行中因外部监控接口短暂故障，连续多次调用工具报错却仍不断重试，造成大量 Token 浪费。在 Loop 配置中，哪项参数专门用于防范此类问题？",
+    "options": {
+      "A": "仅设置人工关卡（human_in_the_loop）",
+      "B": "调大单次输出预留 Token 预算",
+      "C": "错误次数限制（如 `max_consecutive_errors: 3`）",
+      "D": "在系统 Prompt 中增加更多 Few-shot 示例"
+    },
+    "answer": "C",
+    "explanation": "教材 3.4 指出，错误次数限制（连续失败 N 次工具调用强制停，如 `max_consecutive_errors: 3`）专门用于防止反复失败烧 Token。"
+  },
+  {
+    "question_code": "CH03-031",
+    "chapter": 3,
+    "section": "3.5 MCP 认证——连外部工具时怎么证明\"我是我\"",
+    "keyPoint": "有人在场的交互式场景首选 OAuth 2.1",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "某企业客服人员登录工作台后，通过聊天框实时调用连接内部知识库的 Agent。按教材「有没有人在场」的选型标准，首选哪种 MCP 认证方式？",
+    "options": {
+      "A": "静态 PAT（Personal Access Token）",
+      "B": "OAuth 2.0 隐式流",
+      "C": "将管理员密码明文写入配置文件",
+      "D": "OAuth 2.1（弹出浏览器由客服点击授权）"
+    },
+    "answer": "D",
+    "explanation": "教材 3.5 明确指出：员工在聊天框里用 Agent 属于「有人在场」的交互式场景，首选 OAuth 2.1，通过浏览器跳转授权页点击同意获取 access_token，安全且体验自然。"
+  },
+  {
+    "question_code": "CH03-032",
+    "chapter": 3,
+    "section": "3.5 MCP 认证——连外部工具时怎么证明\"我是我\"",
+    "keyPoint": "RFC 8707 受众绑定防止令牌被透传滥用",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 3,
+    "question": "OAuth 2.1 在 MCP 场景中引入「受众绑定（RFC 8707 Resource Indicators）」，其核心安全目的是什么？",
+    "options": {
+      "A": "让客户端在无人值守时无需任何令牌即可访问服务",
+      "B": "明确令牌仅签发给特定 MCP 服务器，杜绝「令牌透传」滥用",
+      "C": "延长访问令牌有效期至一年以上以减少刷新次数",
+      "D": "替代 HTTPS 加密传输以降低内网网络延迟"
+    },
+    "answer": "B",
+    "explanation": "教材 3.5 指出：受众绑定（RFC 8707）使令牌明确标注「只给某个 MCP 服务器用」，服务器必须校验令牌确实签发给自己，从而杜绝「令牌透传」滥用。"
+  },
+  {
+    "question_code": "CH03-033",
+    "chapter": 3,
+    "section": "3.1 Prompt 工程——把要求写成模型能执行的规格",
+    "keyPoint": "AI 工程系统的四根支柱与安全底座分工",
+    "type": "multiple",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "第 3 章开篇将 FDE 构建稳定 AI 系统拆解为「四根支柱加一个安全底座」。以下关于各支柱解决问题的对应关系中，正确的有哪些？",
+    "options": {
+      "A": "Prompt 工程——怎么把话说明白",
+      "B": "上下文管理——怎么微调大模型底层参数",
+      "C": "Loop 循环——Agent 怎么转圈、什么时候停",
+      "D": "MCP 认证——怎么设计前端交互界面"
+    },
+    "answer": "A,C",
+    "explanation": "教材第 3 章导语表格指出：Prompt 工程解决怎么把话说明白（A），上下文管理解决窗口有限塞什么不塞什么（B 错），Harness 构建解决怎么包成可运行系统，Loop 循环解决怎么转圈、什么时候停（C），MCP 认证解决连外部工具时怎么证明「我是我」（D 错）。"
+  },
+  {
+    "question_code": "CH03-034",
+    "chapter": 3,
+    "section": "3.3 Harness 构建——把模型包成可运行的系统",
+    "keyPoint": "输入侧护栏与错误处理的具体工程措施",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在智能运维诊断 Agent 的工程实现中，下列哪些措施属于教材示例中的「输入侧护栏」或「错误处理」？",
+    "options": {
+      "A": "检测到用户输入包含密码或密钥时，先脱敏再交给模型处理",
+      "B": "检测到提问超出运维业务范围（如问天气）时拒绝并提示范围",
+      "C": "记录一次请求经过的每一步耗时以定位系统性能瓶颈",
+      "D": "工具调用超时（>10s）时返回「当前监控系统响应较慢，请稍后重试」"
+    },
+    "answer": "A,B,D",
+    "explanation": "教材 3.3 示例中，A、B 属于输入侧护栏，D 属于错误处理超时兜底；C 记录每一步耗时属于「可观测」中的 Trace 维度，不属于护栏或错误处理。"
+  },
+  {
+    "question_code": "CH03-035",
+    "chapter": 3,
+    "section": "3.4 Loop 循环——Agent 怎么转圈、什么时候停",
+    "keyPoint": "高风险写操作须配置 human_in_the_loop 人工关卡",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在教材给出的运维诊断 Agent Loop 实际配置中，下列哪些高风险操作被列入 `human_in_the_loop` 人工关卡，触发时必须暂停等待人工确认？",
+    "options": {
+      "A": "`get_server_logs`（只读拉取服务器日志）",
+      "B": "`restart_server`（重启服务器）",
+      "C": "`delete_data`（删除数据）",
+      "D": "`modify_config`（修改配置）"
+    },
+    "answer": "B,C,D",
+    "explanation": "教材 3.4 实际配置示例中，列入 `human_in_the_loop` 的三类高风险动作正是 `restart_server`、`delete_data` 和 `modify_config`；`get_server_logs` 为只读查询，无需暂停审批。"
+  },
+  {
+    "question_code": "CH03-036",
+    "chapter": 3,
+    "section": "3.5 MCP 认证——连外部工具时怎么证明\"我是我\"",
+    "keyPoint": "MCP 认证选型前提、协议正交性与 OAuth 2.0 过渡定位",
+    "type": "multiple",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 3,
+    "question": "关于 MCP 认证选型的前提判断与三种方案的适用边界，下列哪些说法符合教材内容？",
+    "options": {
+      "A": "选型前需分清「以用户身份访问」还是「以服务身份访问」",
+      "B": "协议版本 OAuth 2.1 只能用于有人在场的场景，与凭据类型强绑定",
+      "C": "对接尚未升级到 2.1 的老授权服务器时，可先用 OAuth 2.0 过渡并推动尽快升级",
+      "D": "PAT 长期有效且静态，泄露后只能手动撤销，严禁硬编码在代码中"
+    },
+    "answer": "A,C,D",
+    "explanation": "教材 3.5 明确指出：协议版本（OAuth 2.0/2.1）与凭据类型正交，2.1 对授权码强制 PKCE 并不代表「有人在场才能用 2.1」，故 B 错误；A、C、D 均准确符合教材原文。"
+  },
+  {
+    "question_code": "CH03-037",
+    "chapter": 3,
+    "section": "3.5 MCP 认证——连外部工具时怎么证明\"我是我\"",
+    "keyPoint": "令牌硬编码与长期不轮换违背「存」和「轮」原则",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "某 FDE 将定时任务使用的 PAT 令牌直接硬编码进配置文件并提交到了代码库，且超过一年未更换。按教材「令牌管理四件事」，这直接违背了哪两个环节？",
+    "options": {
+      "A": "存——应存到密钥管理服务或环境变量，禁止硬编码在代码里",
+      "B": "轮——应定期轮换令牌，避免一个令牌用一年导致泄露窗口期无限长",
+      "C": "撤——异常时能否立即撤销令牌",
+      "D": "审计——是否记录每次令牌调用日志"
+    },
+    "answer": "A,B",
+    "explanation": "教材 3.5 令牌管理四件事明确规定：「存」禁止硬编码在代码中，「轮」禁止一个令牌长期用一年不轮换；题干未涉及异常撤销（撤）与日志记录（审计）。"
+  },
+  {
+    "question_code": "CH04-021",
+    "chapter": 4,
+    "section": "4.1 界面结构与第一个任务",
+    "keyPoint": "任务区应坚持「一个客户场景开一个任务」，避免上下文串味",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "某 FDE 同时负责客户 A 的工单分析和客户 B 的招标调研，却一直在一个 WorkBuddy 对话窗口里来回切换提问，导致输出内容互相混淆。按教材建议，正确做法是？",
+    "options": {
+      "A": "在任务区坚持「一个客户场景开一个任务」，保持上下文不串味",
+      "B": "把两个客户的全部资料合并到同一个本地文件夹里统一处理",
+      "C": "每次提问前都在对话框里重新输入「你好」清空记忆",
+      "D": "关闭产物面板以减少上下文干扰"
+    },
+    "answer": "A",
+    "explanation": "教材 4.1 界面五区域表指出，任务区用于管理历史任务与工作空间，FDE 应做到「一个客户场景开一个任务，上下文不串味」。"
+  },
+  {
+    "question_code": "CH04-022",
+    "chapter": 4,
+    "section": "4.1 界面结构与第一个任务",
+    "keyPoint": "任务执行区用于观察技能调用与结果生成、排查交付质量",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "在 WorkBuddy 桌面客户端的五个核心区域中，当 FDE 需要观察「技能如何被调用、结果如何生成」以排查交付质量时，应重点关注哪个区域？",
+    "options": {
+      "A": "功能区",
+      "B": "任务区",
+      "C": "任务执行区",
+      "D": "对话区域"
+    },
+    "answer": "C",
+    "explanation": "教材 4.1 指出：任务执行区展示技能调用与结果生成过程，FDE 在此观察技能如何被调用、结果如何生成，从而排查交付质量。"
+  },
+  {
+    "question_code": "CH04-023",
+    "chapter": 4,
+    "section": "4.1 界面结构与第一个任务",
+    "keyPoint": "第一个任务应用完整任务发挥本地文件批量处理与结果交付能力",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "以下哪条开场指令最符合教材倡导的「发挥 WorkBuddy 桌面客户端能力、第一句话就是完整任务」的原则？",
+    "options": {
+      "A": "「你好，请介绍一下你能做什么？」",
+      "B": "「把这份本地需求文档拆成开发任务清单，输出 Excel」",
+      "C": "「帮我写一段关于人工智能趋势的通用介绍文字」",
+      "D": "「什么是 FDE？它和普通售前有什么区别？」"
+    },
+    "answer": "B",
+    "explanation": "教材 4.1 明确列举「把这份需求文档拆成开发任务清单，输出 Excel」为发挥 WorkBuddy 能力的典型完整任务，而 A、C、D 属于普通对话式 AI 的用法，浪费了其文件交付能力。"
+  },
+  {
+    "question_code": "CH04-024",
+    "chapter": 4,
+    "section": "4.2 技能（Skill）：装现成的，也会自己建",
+    "keyPoint": "命令行搜索 SkillHub 技能时关键词越具体越精准",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "使用命令行 `npx skills find` 在 SkillHub 搜索现成技能时，教材给出的提升搜索精准度的实用技巧是？",
+    "options": {
+      "A": "尽量只输入单个宽泛动词以扩大匹配范围",
+      "B": "必须输入完整的 Git 仓库 URL 才能搜索",
+      "C": "仅支持中文长句描述，不支持英文短语",
+      "D": "关键词越具体越准，例如 `\"react testing\"` 优于 `\"testing\"`"
+    },
+    "answer": "D",
+    "explanation": "教材 4.2 命令行示例注释明确提示：搜索时「关键词越具体越准，\"react testing\" 优于 \"testing\"」。"
+  },
+  {
+    "question_code": "CH04-025",
+    "chapter": 4,
+    "section": "4.2 技能（Skill）：装现成的，也会自己建",
+    "keyPoint": "通过 ~/.workbuddy/skills/ 验证全局已安装技能",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "通过命令行 `npx skills add <owner/repo@skill> -g -y` 完成全局技能安装后，教材给出的验证已装技能的本地目录路径是？",
+    "options": {
+      "A": "`~/.workbuddy/skills/`",
+      "B": "`/etc/workbuddy/plugins/`",
+      "C": "`~/.workbuddy/mcp.json`",
+      "D": "`~/Desktop/skills/`"
+    },
+    "answer": "A",
+    "explanation": "教材 4.2 命令行步骤明确写出验证已装技能的命令为 `ls ~/.workbuddy/skills/`。"
+  },
+  {
+    "question_code": "CH04-026",
+    "chapter": 4,
+    "section": "4.2 技能（Skill）：装现成的，也会自己建",
+    "keyPoint": "SKILL.md 中 description 决定技能被自动匹配触发的概率",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "某 FDE 本地自建了一个客服工单分析技能，但发起相关任务时 WorkBuddy 经常没有自动匹配到该技能。检查 `SKILL.md` 时，最应优先完善哪个字段？",
+    "options": {
+      "A": "`agent_created`",
+      "B": "`avatar`",
+      "C": "`description`，将其写得更具体并覆盖典型场景词",
+      "D": "`version`"
+    },
+    "answer": "C",
+    "explanation": "教材 4.2 明确指出：`description` 决定这个技能被自动匹配的概率，写得越具体越容易被正确触发，应把典型场景词都写进去。"
+  },
+  {
+    "question_code": "CH04-027",
+    "chapter": 4,
+    "section": "4.2 技能（Skill）：装现成的，也会自己建",
+    "keyPoint": "技能支持自动匹配与在对话中直接点名手动指定",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "FDE 已经自建了名为 `gongdan-fenxi` 的技能，希望本次任务精准使用它而不想依赖系统自动匹配，最直接的操作方式是？",
+    "options": {
+      "A": "先卸载其他所有技能再发起对话",
+      "B": "在对话中直接点名，如「用 gongdan-fenxi 处理这批 3 月份的工单」",
+      "C": "将 `SKILL.md` 全文复制粘贴进聊天输入框",
+      "D": "去企业管理后台将该技能加入白名单"
+    },
+    "answer": "B",
+    "explanation": "教材 4.2 明确说明技能使用支持「自动匹配 + 手动指定」，可以直接点名：「用 gongdan-fenxi 处理这批 3 月份的工单」。"
+  },
+  {
+    "question_code": "CH04-028",
+    "chapter": 4,
+    "section": "4.3 造一个专属专家",
+    "keyPoint": "专属专家的领域参考资料存放于 skills/*/references/",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "使用 `expert-manager` 初始化个人专属专家目录骨架后，院校招生简章、历年录取数据等「领域资料」应当存放在哪个目录中？",
+    "options": {
+      "A": "`.workbuddy-plugin/`",
+      "B": "`agents/`",
+      "C": "`avatars/`",
+      "D": "`skills/*/references/`"
+    },
+    "answer": "D",
+    "explanation": "教材 4.3 目录结构明确标注：`skills/.../references/` 用于存放领域资料，`.workbuddy-plugin/plugin.json` 存展示字段，`agents/*.md` 存核心提示词，`avatars/` 存头像。"
+  },
+  {
+    "question_code": "CH04-029",
+    "chapter": 4,
+    "section": "4.3 造一个专属专家",
+    "keyPoint": "专家注册分享前须跑校验脚本确认无 [TODO] 残留且字段合规",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "某 FDE 填完专属专家的人设、能力、流程和输出规范后，准备注册到「我的专家」并打包发给客户。在此之前，教材要求必须先做哪一步？",
+    "options": {
+      "A": "运行校验脚本，确认无 `[TODO]` 占位符残留且字段合规",
+      "B": "立即上传到公开 SkillHub 社区进行公测",
+      "C": "手动删除 `plugin.json` 以减小专家包体积",
+      "D": "先充值积分以支付专家打包费用"
+    },
+    "answer": "A",
+    "explanation": "教材 4.3 规定「校验 → 注册 → 打包分享」流程：先跑校验脚本确认无 `[TODO]` 占位符残留、字段合规，再注册和打包。"
+  },
+  {
+    "question_code": "CH04-030",
+    "chapter": 4,
+    "section": "4.3 造一个专属专家",
+    "keyPoint": "企业后台上传专家的头像规格与描述长度限制",
+    "type": "single",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在企业管理后台「上传企业专家」时，关于可选字段「头像」与「描述」的规格要求，以下哪项符合教材说明？",
+    "options": {
+      "A": "头像仅支持 `.ico` 格式且不能超过 64KB",
+      "B": "头像推荐 1024×1024，描述不限字数",
+      "C": "头像支持 png/jpg/svg，推荐 200×200 且 ≤512KB；描述最多 2000 字",
+      "D": "头像必须上传动态 GIF，描述最少 500 字"
+    },
+    "answer": "C",
+    "explanation": "教材 4.3 企业后台上传配置表明确列出：头像支持 png/jpg/svg，推荐 200×200 且 ≤512KB；描述最多 2000 字。"
+  },
+  {
+    "question_code": "CH04-031",
+    "chapter": 4,
+    "section": "4.3 造一个专属专家",
+    "keyPoint": "企业专家的启用/关闭状态独立于下发策略",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "某企业管理员在后台将一款自建专家的启用状态设为「关闭」，但此前已在白名单中授权法务部全员使用。此时法务部成员能否调用该专家？",
+    "options": {
+      "A": "可以调用，白名单权限不受启用状态影响",
+      "B": "无法调用，因为专家的启用/关闭状态独立于下发策略，关闭后所有成员都无法使用",
+      "C": "仅部门负责人可以调用，普通成员不可调用",
+      "D": "可以调用，但系统会提示当前为草稿模式"
+    },
+    "answer": "B",
+    "explanation": "教材 4.3 风险提示明确指出：专家的启用/关闭状态独立于下发策略，关闭后所有成员都无法使用。"
+  },
+  {
+    "question_code": "CH04-032",
+    "chapter": 4,
+    "section": "4.4 连接器与 MCP：让 AI 碰到真实数据",
+    "keyPoint": "FDE 优先选用腾讯办公生态连接器，接入成本最低、组织记忆最完整",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "某客户日常办公已全面使用企业微信、腾讯文档、腾讯会议和 TAPD。FDE 在规划连接器接入方案时，教材建议优先选用哪类连接器？",
+    "options": {
+      "A": "要求客户先全部自研一套新的 MCP 自定义服务器",
+      "B": "优先接入海外第三方开源连接器替代客户现有工具",
+      "C": "跳过连接器配置，让员工每天手动导出文件发给 AI",
+      "D": "优先选用腾讯办公生态连接器，接入成本最低且组织记忆最完整"
+    },
+    "answer": "D",
+    "explanation": "教材 4.4 连接器分类表明确指出：腾讯办公生态（腾讯文档、腾讯会议、腾讯乐享、腾讯网盘、TAPD、企业微信、QQ 邮箱、ima）是 FDE 优先使用的一类，接入成本最低、组织记忆最完整。"
+  },
+  {
+    "question_code": "CH04-033",
+    "chapter": 4,
+    "section": "4.5 自动化任务与企业侧治理",
+    "keyPoint": "通过企业微信或微信跨端遥控电脑上的 WorkBuddy",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "FDE 人在客户会议室开会，自己电脑上的 WorkBuddy 正在执行一份长耗时分析任务。借助哪项功能可以在手机上随时查进度、追加指令并把报告直接送回？",
+    "options": {
+      "A": "通过企业微信或微信「跨端遥控」电脑上的 WorkBuddy",
+      "B": "在手机浏览器里打开 WorkBuddy 网页版重跑任务",
+      "C": "将本地硬盘拆下带入会议室现场读取",
+      "D": "在企业管理后台使用「权限查询」功能拉取报告"
+    },
+    "answer": "A",
+    "explanation": "教材 4.5 跨端遥控指出：WorkBuddy 支持通过企业微信、微信远程操控电脑上的客户端，发起对话或任务，完成后把报告、PPT、数据表通过消息送回。"
+  },
+  {
+    "question_code": "CH04-034",
+    "chapter": 4,
+    "section": "4.6 实操演练：4 小时跑通一个完整闭环",
+    "keyPoint": "4 小时演练第 1 小时按 L0 标准用一句话定义场景的四要素",
+    "type": "single",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在 4 小时完整闭环演练的第 1 小时，FDE 需挑一件每周重复做的事，按 L0 标准用一句话写清场景。这句话应包含哪四个要素？",
+    "options": {
+      "A": "模型版本、Token 预算、部署形态、项目报价",
+      "B": "谁、在哪一步、卡在什么上、省下什么",
+      "C": "专家名称、头像尺寸、分类标签、推荐提问",
+      "D": "输入 Schema、输出 Schema、超时时间、重试次数"
+    },
+    "answer": "B",
+    "explanation": "教材 4.6 第 1 小时步骤明确要求：按 L0 标准写一句话——「谁、在哪一步、卡在什么上、省下什么」，再对真实数据做体检。"
+  },
+  {
+    "question_code": "CH04-035",
+    "chapter": 4,
+    "section": "4.1 界面结构与第一个任务",
+    "keyPoint": "先掌握实操动手能力，避免落入传话式陷阱",
+    "type": "multiple",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 1,
+    "question": "教材刻意将第 4 章「WorkBuddy 上手实操」排在后续方法论章节之前，主要原因包括哪些？",
+    "options": {
+      "A": "后续方法论要求「Demo 是唯一有效的沟通语言」和「第一天就接真实数据」，必须先具备动手能力",
+      "B": "不先学会与 AI 闲聊寒暄就无法理解业务场景",
+      "C": "一个不会自己搭原型的 FDE 只能退回「传话式陷阱」",
+      "D": "WorkBuddy 只能在学完所有企业私有化运维知识后才能安装"
+    },
+    "answer": "A,C",
+    "explanation": "教材第 4 章导语明确解释：第 6 章讲「Demo 是唯一有效的沟通语言」，第 7 章讲「第一天就接真实数据」，都要求先会动手；不会自己搭原型的 FDE 只能退回第 1 章的「传话式陷阱」。"
+  },
+  {
+    "question_code": "CH04-036",
+    "chapter": 4,
+    "section": "4.2 技能（Skill）：装现成的，也会自己建",
+    "keyPoint": "SKILL.md 正文包含适用场景、核心约束、工作流和验证清单",
+    "type": "multiple",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "使用内置 `skill-creator` 本地自建技能时，`SKILL.md` 的 Markdown 正文标准结构通常包含哪些核心板块？",
+    "options": {
+      "A": "适用场景与核心约束",
+      "B": "工作流（如数据体检→归类→统计→出图→自检）",
+      "C": "企业管理后台黑白名单权限配置表",
+      "D": "验证清单（交付前必须逐项检查的内容）"
+    },
+    "answer": "A,B,D",
+    "explanation": "教材 4.2 给出的 `SKILL.md` 示例正文包含四大板块：适用场景、核心约束、工作流、验证清单；黑白名单权限策略属于企业管理后台的治理配置，不写在 `SKILL.md` 里。"
+  },
+  {
+    "question_code": "CH04-037",
+    "chapter": 4,
+    "section": "4.3 造一个专属专家",
+    "keyPoint": "个人自建专家目录骨架各核心文件的分工",
+    "type": "multiple",
+    "style": "concept",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在个人自建专属专家初始化生成的目录骨架 `my-experts/plugins/<name>/` 中，以下文件与用途的对应关系正确的有？",
+    "options": {
+      "A": "`.workbuddy-plugin/plugin.json`——存放底层大模型推理引擎代码",
+      "B": "`.workbuddy-plugin/plugin.json`——存放名字、职业、描述、标签、推荐提问等展示字段",
+      "C": "`agents/*.md`——存放核心提示词（人设、核心能力、工作流程、输出规范）",
+      "D": "`avatars/avatar.png`——存放专家头像（建议 512×512）"
+    },
+    "answer": "B,C,D",
+    "explanation": "教材 4.3 目录骨架明确标注：`.workbuddy-plugin/plugin.json` 存展示字段（B 对、A 错），`agents/*.md` 存核心提示词（C 对），`avatars/avatar.png` 存建议 512×512 的头像（D 对）。"
+  },
+  {
+    "question_code": "CH04-038",
+    "chapter": 4,
+    "section": "4.3 造一个专属专家",
+    "keyPoint": "企业后台上传专家的必填字段与两种保存模式",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "在企业管理后台「上传企业专家」配置流程中，下列关于必填项与发布模式的描述，正确的有哪些？",
+    "options": {
+      "A": "专家标识、显示名称/分类、专家包（`.zip`）、权限范围均为必填项",
+      "B": "头像、版本与描述也是必填项，缺一不可保存",
+      "C": "配置完可选择「仅保存」（草稿、未启用）或「保存并启用」（立即发布）",
+      "D": "权限范围仅支持对全员开放，无法指定部分成员或部门"
+    },
+    "answer": "A,C",
+    "explanation": "教材 4.3 企业后台配置表明确：专家标识、显示名称/分类、专家包、权限范围（所有成员或部分成员）为必填，头像/版本/描述为可选；配置完可选「仅保存」或「保存并启用」。故 A、C 正确，B、D 错误。"
+  },
+  {
+    "question_code": "CH04-039",
+    "chapter": 4,
+    "section": "4.4 连接器与 MCP：让 AI 碰到真实数据",
+    "keyPoint": "MCP 在线配置入口、企微机器人 Webhook 流程与自然语言调用",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "关于在 WorkBuddy 中配置企业微信机器人 MCP 练手及两级配置机制，下列哪些说法是正确的？",
+    "options": {
+      "A": "可通过「侧边栏 › 插件 › 右上角 MCP 服务器 › 配置 MCP」在线点鼠标配置，无需写代码",
+      "B": "需先新建企业微信用户群并添加群机器人，获取 Webhook URL 填入配置",
+      "C": "用户级配置与项目级配置会互相覆盖冲突，只能二选一",
+      "D": "配置成功后，用自然语言即可让 WorkBuddy 自动调用 MCP 完成发群、@到人并附内容摘要"
+    },
+    "answer": "A,B,D",
+    "explanation": "教材 4.4 明确说明：MCP 支持在线点鼠标配置（A），企微机器人通过新建用户群→添加群机器人获取 Webhook URL（B），装好后正常说话即可自动完成发群、@人和附摘要（D）；项目级与用户级互不干扰（C 错）。"
+  },
+  {
+    "question_code": "CH04-040",
+    "chapter": 4,
+    "section": "4.6 实操演练：4 小时跑通一个完整闭环",
+    "keyPoint": "4 小时闭环演练选题要求、技能固化时机与最终交付自检",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "expanded_v2",
+    "difficulty": 2,
+    "question": "关于第 4 章「4 小时跑通完整闭环」演练的实操要点与交付物自检，下列哪些做法符合教材指导？",
+    "options": {
+      "A": "选题应挑真实工作里每周都要重复做的一件小事，不要用假想场景",
+      "B": "第 3 小时应把前两小时反复交代三遍以上的规则固化写进 `SKILL.md`",
+      "C": "第 4 小时应把人设、技能和含溯源要求的输出规范打包成专家，并挂载定时自动化任务",
+      "D": "自建技能无需在第二个场景试用，自动化任务也无需检查关掉客户端后是否继续运行"
+    },
+    "answer": "A,B,C",
+    "explanation": "教材 4.6 演练要求用真实工作里的小事（A），第 3 小时固化重复三遍以上的规则（B），第 4 小时封装专家并挂定时任务（C）；交付物自检表明确要求检查技能是否在第二个场景试过、关掉客户端自动化任务是否还会跑，故 D 错误。"
+  }
+]

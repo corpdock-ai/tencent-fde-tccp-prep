@@ -1,0 +1,30 @@
+{
+  "name": "tencent-fde-tccp-prep",
+  "version": "1.0.0",
+  "description": "腾讯云人工智能前沿部署工程师 (FDE / TCCP) 开源智能刷题与全真模拟考试系统 — 含 800 题开源题库、10 章高频速记与 Docker 一键部署",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/corpdock-ai/tencent-fde-tccp-prep.git"
+  },
+  "keywords": [
+    "tencent-cloud",
+    "fde",
+    "tccp",
+    "exam",
+    "quiz",
+    "question-bank",
+    "docker",
+    "sqlite",
+    "react"
+  ],
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "seed": "node server/seed.js",
+    "seed:reset": "node server/seed.js --reset",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "start": "node server/index.js"
+  }
+}

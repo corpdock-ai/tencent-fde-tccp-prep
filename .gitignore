@@ -1,0 +1,31 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & Build Artifacts
+node_modules/
+client/node_modules/
+server/node_modules/
+client/dist/
+*.log
+
+# Personal SQLite database & study progress (auto-generated on first launch)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# Copyrighted official course raw text & original screenshots (excluded from public repo)
+chapters/
+chapters.json
+官方模拟考试试题/
+
+# Legacy standalone HTML exports & intermediate duplicate question shards
+FDE_TCCP_刷题系统.html
+腾讯云FDE_TCCP_核心知识点一本通.html
+questions_01_02.json
+questions_03_04.json
+questions_05_06.json
+questions_07_08.json
+questions_09_10.json
