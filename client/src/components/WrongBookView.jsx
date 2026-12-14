@@ -20,6 +20,7 @@ export default function WrongBookView({
   const [chapterFilter, setChapterFilter] = useState('all');
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
 
   const loadWrongQuestions = async () => {
     setLoading(true);
@@ -42,6 +43,17 @@ export default function WrongBookView({
     await api.removeWrongQuestion(id);
     loadWrongQuestions();
     onUpdated?.();
+  };
+
+  const handleRuleChange = async (nextVal) => {
+    const res = await onThresholdChange(nextVal);
+    if (res?.autoRemovedCount > 0) {
+      setNotice(`已调整为连续答对 ${nextVal} 次自动移出，并即时移出 ${res.autoRemovedCount} 道已达标错题`);
+      loadWrongQuestions();
+    } else {
+      setNotice(`已保存：错题连续答对 ${nextVal} 次自动移出错题本`);
+    }
+    setTimeout(() => setNotice(''), 4000);
   };
 
   return (
@@ -67,10 +79,10 @@ export default function WrongBookView({
               <span className="text-slate-600 font-medium">自动移出规则：连续答对</span>
               <select
                 value={wrongRemoveThreshold}
-                onChange={(e) => onThresholdChange(Number(e.target.value))}
-                className="rounded-md bg-white border border-slate-300 px-2 py-0.5 font-bold text-blue-700"
+                onChange={(e) => handleRuleChange(Number(e.target.value))}
+                className="rounded-md bg-white border border-slate-300 px-2 py-0.5 font-bold text-blue-700 cursor-pointer"
               >
-                {[1, 2, 3, 4, 5].map((n) => (
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                   <option key={n} value={n}>
                     {n} 次
                   </option>
@@ -88,6 +100,12 @@ export default function WrongBookView({
             </button>
           </div>
         </div>
+
+        {notice && (
+          <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs font-medium text-emerald-700">
+            {notice}
+          </div>
+        )}
 
         {/* Chapter Filter Chips */}
         <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5">

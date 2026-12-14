@@ -1,7 +1,6 @@
 const fs = require('fs');
 const path = require('path');
 const { db, DB_PATH, initSchema } = require('./db');
-const { importAdvanced } = require('./import_advanced');
 
 const ROOT = path.join(__dirname, '..');
 const SEED_ROOT = process.env.SEED_DATA_DIR
@@ -143,7 +142,54 @@ const CURATED_PAPERS = [
     subtitle: '全新独立 60 题组卷，考前全真限时演练',
     description: '从 400 题库中独立编排的高频易错与场景综合题，建议考前严格按 120 分钟限时闭卷作答，检验 70+ 通过把握度。',
   },
+  {
+    code: 'PAPER-06',
+    title: '精品模拟卷六 · 场景综合进阶演练卷',
+    subtitle: '按官方 10 章权重错位重排，专攻跨章综合应用',
+    description: '在 400 题库基础上按官方考纲配比重新交叉组卷（单选40×1.5分 + 多选20×2分 = 100分），提升不同知识点切换时的应变准确率。',
+  },
+  {
+    code: 'PAPER-07',
+    title: '精品模拟卷七 · 多选陷阱专项攻坚卷',
+    subtitle: '重点覆盖清单型高频多选与易混边界辨析',
+    description: '严格对标官方 10 章权重配比，精选多选漏选/错选高发考点组合演练，帮助把多选失分控制在安全线内。',
+  },
+  {
+    code: 'PAPER-08',
+    title: '精品模拟卷八 · 企业交付与治理实战卷',
+    subtitle: '聚焦 WorkBuddy 企业后台、需求深挖与安全红线',
+    description: '按官方考试蓝图从全库均衡抽题，强化企业级部署形态、权限优先级、隐性流程挖掘与四条不可越过红线实战判断。',
+  },
+  {
+    code: 'PAPER-09',
+    title: '精品模拟卷九 · 高频易错查漏补缺卷',
+    subtitle: '交叉覆盖全库易混概念与数字门槛细节',
+    description: '按官方 10 章精确配比编排，集中检验关键数字阈值（12周、四维验收、评测门槛、三类护栏延迟等）的记忆准确度。',
+  },
+  {
+    code: 'PAPER-10',
+    title: '精品模拟卷十 · 终极临考全真押题卷',
+    subtitle: '考前最后一套 120 分钟普尔文闭卷仿真冲刺',
+    description: '严格按照腾讯云 FDE TCCP 机考标准全新抽题编排，建议在考前 1～2 天按真实考场节奏闭卷演练，目标 80+ 稳过。',
+  },
 ];
+
+// Deterministic PRNG (Mulberry32) so Papers 06-10 have fresh low-overlap combinations while remaining reproducible
+function deterministicShuffle(arr, seedNum) {
+  const list = [...arr];
+  let a = seedNum >>> 0;
+  const rand = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
 
 function normalizeAnswer(answer) {
   if (Array.isArray(answer)) {
@@ -246,7 +292,17 @@ function seed() {
     upsertChapter.run(ch.id, ch.code, ch.title, ch.official_weight, courseUrl, summary, notesMd, fullMd);
   }
 
-  // 2. Collect all questions: Official 15 + Existing 200 + Expanded 185 = 400 (plus 400 advanced below)
+  // Remove deprecated advanced_v1 questions safely (never deleting any question referenced in exam_answers)
+  const removedAdv = db
+    .prepare(
+      "DELETE FROM questions WHERE source = 'advanced_v1' AND id NOT IN (SELECT DISTINCT question_id FROM exam_answers)"
+    )
+    .run();
+  if (removedAdv.changes > 0) {
+    console.log(`[Seed] Cleaned ${removedAdv.changes} deprecated advanced_v1 questions.`);
+  }
+
+  // 2. Collect all 400 core exam questions: Official 15 + Existing 200 + Expanded 185 = 400
   const official15 = loadJsonIfExists(resolveSeedPath('data', 'official_mock_15.json'));
   const existing200 = loadJsonIfExists(resolveSeedPath('question_bank_200.json')).filter(
     (q) => q.chapter >= 1 && q.chapter <= 10
@@ -351,9 +407,9 @@ function seed() {
     insertedCount++;
   }
 
-  // 3. Build 5 Curated 60-Question Mock Exam Papers (strictly matching official TCCP blueprint)
+  // 3. Build 10 Curated 60-Question Mock Exam Papers (strictly matching official TCCP blueprint)
   const allQuestions = db
-    .prepare('SELECT id, question_code, chapter_id, type, source FROM questions ORDER BY id ASC')
+    .prepare("SELECT id, question_code, chapter_id, type, source FROM questions WHERE source != 'advanced_v1' ORDER BY id ASC")
     .all();
 
   const upsertPaper = db.prepare(`
@@ -396,7 +452,10 @@ function seed() {
     }
   }
 
-  // Allocate across 5 papers using a rolling cursor per (chapter, type) so papers have minimal overlap
+  // Allocate across 10 papers:
+  // Papers 1..5 use ordered rolling cursor (keeping Paper 1 led by official 15);
+  // Papers 6..10 prioritize questions not yet used in Papers 1..5, then deterministically shuffle the rest,
+  // guaranteeing 100% coverage of all 400 questions across the 10 curated papers.
   const cursors = {};
   for (let ch = 1; ch <= 10; ch++) {
     cursors[ch] = { single: 0, multiple: 0 };
@@ -406,27 +465,51 @@ function seed() {
     'INSERT OR IGNORE INTO curated_paper_questions (paper_id, question_id, sort_order) VALUES (?, ?, ?)'
   );
 
+  const usedInWave1 = new Set();
+  let wave2Buckets = null;
+  let wave2Cursors = null;
+
   for (let pIdx = 0; pIdx < paperIds.length; pIdx++) {
     const paperId = paperIds[pIdx];
+    const useWave2 = pIdx >= 5;
+    if (useWave2 && !wave2Buckets) {
+      wave2Buckets = {};
+      wave2Cursors = {};
+      for (let ch = 1; ch <= 10; ch++) {
+        wave2Buckets[ch] = {};
+        wave2Cursors[ch] = { single: 0, multiple: 0 };
+        for (const type of ['single', 'multiple']) {
+          const unused = buckets[ch][type].filter((item) => !usedInWave1.has(item.id));
+          const used = buckets[ch][type].filter((item) => usedInWave1.has(item.id));
+          wave2Buckets[ch][type] = [
+            ...deterministicShuffle(unused, 20261215 + ch * 31 + (type === 'single' ? 1 : 2)),
+            ...deterministicShuffle(used, 20261215 + ch * 97 + (type === 'single' ? 3 : 4)),
+          ];
+        }
+      }
+    }
+    const activeBuckets = useWave2 ? wave2Buckets : buckets;
+    const activeCursors = useWave2 ? wave2Cursors : cursors;
     const singles = [];
     const multiples = [];
 
     for (let ch = 1; ch <= 10; ch++) {
       for (const type of ['single', 'multiple']) {
         const need = PAPER_CHAPTER_QUOTA[ch][type];
-        const pool = buckets[ch][type];
+        const pool = activeBuckets[ch][type];
         if (pool.length === 0) continue;
 
         const chosen = [];
         const chosenSet = new Set();
         let guard = 0;
         while (chosen.length < need && chosen.length < pool.length && guard < pool.length * 3) {
-          const item = pool[cursors[ch][type] % pool.length];
-          cursors[ch][type]++;
+          const item = pool[activeCursors[ch][type] % pool.length];
+          activeCursors[ch][type]++;
           guard++;
           if (!chosenSet.has(item.id)) {
             chosenSet.add(item.id);
             chosen.push(item);
+            if (!useWave2) usedInWave1.add(item.id);
           }
         }
         if (type === 'single') singles.push(...chosen);
@@ -444,10 +527,6 @@ function seed() {
       insertPaperQ.run(paperId, q.id, idx + 1);
     });
   }
-
-  // 4. Also import the 400 advanced scenario questions so a single seed yields all 800 questions
-  const advancedCount = importAdvanced({ quiet: true });
-  insertedCount += advancedCount;
 
   // Print summary
   const totalInDb = db.prepare('SELECT COUNT(*) as c FROM questions').get().c;
@@ -484,7 +563,7 @@ function seed() {
       ORDER BY p.id
     `)
     .all();
-  console.log('[Seed] 5 Curated Mock Exam Papers:');
+  console.log('[Seed] 10 Curated Mock Exam Papers:');
   for (const p of paperStats) {
     console.log(`  ${p.code} ${p.title}: ${p.q_count}题 (${p.singles}单 / ${p.multiples}多)`);
   }
@@ -494,7 +573,7 @@ function ensureSeeded() {
   initSchema();
   const count = db.prepare('SELECT COUNT(*) as c FROM questions').get().c;
   if (count === 0) {
-    console.log('[Server] Empty database detected, auto-seeding 800-question bank & study notes...');
+    console.log('[Server] Empty database detected, auto-seeding 400-question bank & 10 mock exam papers...');
     seed();
   }
 }

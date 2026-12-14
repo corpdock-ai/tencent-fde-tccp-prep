@@ -11,7 +11,7 @@ import {
   BookOpen,
   ExternalLink,
   RotateCcw,
-  Flame,
+  Settings,
 } from 'lucide-react';
 import { api } from '../api';
 import {
@@ -26,24 +26,21 @@ const SOURCE_LABELS = {
   official_mock: { text: '官方模拟真题', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
   expanded_v2: { text: '精品扩充题', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
   curated_v1: { text: '核心原题库', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
-  advanced_v1: { text: '高阶实战题', cls: 'bg-purple-100 text-purple-700 border-purple-200' },
   custom: { text: '自定义新题', cls: 'bg-purple-100 text-purple-700 border-purple-200' },
 };
 
 export default function PracticeView({
-  mode = 'standard',
   chapters,
   initialFilters,
   wrongRemoveThreshold,
+  onThresholdChange,
   onProgressUpdated,
   onOpenKnowledge,
 }) {
-  const isAdvanced = mode === 'advanced';
   const [filters, setFilters] = useState({
     chapter: 'all',
     type: 'all',
     source: 'all',
-    difficulty: 'all',
     status: 'all', // all | unanswered | wrong | starred
     shuffle: false,
     shuffleOptions: true,
@@ -70,9 +67,7 @@ export default function PracticeView({
       const params = {
         chapter: filters.chapter,
         type: filters.type === 'all' ? '' : filters.type,
-        tier: isAdvanced ? 'advanced' : 'standard',
-        source: isAdvanced ? '' : filters.source,
-        difficulty: isAdvanced && filters.difficulty !== 'all' ? filters.difficulty : '',
+        source: filters.source,
         search: filters.search,
         shuffle: filters.shuffle ? 'true' : '',
         onlyWrong: filters.status === 'wrong',
@@ -253,18 +248,6 @@ export default function PracticeView({
 
   return (
     <div className="space-y-2.5">
-      {isAdvanced && (
-        <div className="rounded-xl bg-gradient-to-r from-slate-50 to-blue-50/40 border border-purple-200 px-3 py-1.5 flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-purple-100 text-purple-700 shrink-0">
-            <Flame className="w-3.5 h-3.5" />
-          </span>
-          <span className="font-bold text-slate-900">高阶实战题库</span>
-          <span className="text-[11px] text-slate-500">
-            10 章 × 40 题（共 400 题）· 架构权衡 / 故障排障 / 反模式识别 · 默认选项乱序
-          </span>
-        </div>
-      )}
-
       {/* Filter Bar */}
       <div className="rounded-xl bg-white px-3 py-2 border border-slate-200/80 shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -274,16 +257,11 @@ export default function PracticeView({
             className="max-w-[190px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
           >
             <option value="all">全部 10 个考试章节</option>
-            {chapters.map((c) => {
-              const cnt = isAdvanced
-                ? c.advancedQuestions ?? 40
-                : c.standardQuestions ?? c.totalQuestions;
-              return (
-                <option key={c.id} value={String(c.id)}>
-                  {c.code} {c.title} ({cnt}题)
-                </option>
-              );
-            })}
+            {chapters.map((c) => (
+              <option key={c.id} value={String(c.id)}>
+                {c.code} {c.title} ({c.totalQuestions}题)
+              </option>
+            ))}
           </select>
 
           <select
@@ -296,29 +274,17 @@ export default function PracticeView({
             <option value="multiple">仅多选题</option>
           </select>
 
-          {isAdvanced ? (
-            <select
-              value={filters.difficulty}
-              onChange={(e) => setFilters((f) => ({ ...f, difficulty: e.target.value }))}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
-            >
-              <option value="all">全部高阶难度</option>
-              <option value="3">高阶实战 (L3)</option>
-              <option value="4">专家攻坚 (L4)</option>
-            </select>
-          ) : (
-            <select
-              value={filters.source}
-              onChange={(e) => setFilters((f) => ({ ...f, source: e.target.value }))}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
-            >
-              <option value="all">全部来源</option>
-              <option value="official_mock">官方模拟真题 (15题)</option>
-              <option value="expanded_v2">精品扩充题 (185题)</option>
-              <option value="curated_v1">核心原题库 (200题)</option>
-              <option value="custom">自定义新增题</option>
-            </select>
-          )}
+          <select
+            value={filters.source}
+            onChange={(e) => setFilters((f) => ({ ...f, source: e.target.value }))}
+            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
+          >
+            <option value="all">全部来源</option>
+            <option value="official_mock">官方模拟真题 (15题)</option>
+            <option value="expanded_v2">精品扩充题 (185题)</option>
+            <option value="curated_v1">核心原题库 (200题)</option>
+            <option value="custom">自定义新增题</option>
+          </select>
 
           <select
             value={filters.status}
@@ -346,7 +312,7 @@ export default function PracticeView({
 
           <button
             onClick={() => setFilters((f) => ({ ...f, shuffleOptions: !f.shuffleOptions }))}
-            title="每次刷题自动随机互换 ABCD 选项顺序，判分自动对应正确答案"
+            title="每次刷题自动随机互换 ABCD 选项顺序，判分与解析自动对应"
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium border transition cursor-pointer ${
               filters.shuffleOptions
                 ? 'bg-blue-50 text-blue-700 border-blue-300'
@@ -356,6 +322,28 @@ export default function PracticeView({
             <Shuffle className="w-3 h-3" />
             选项乱序
           </button>
+
+          {onThresholdChange && (
+            <div
+              title="设置错题连续答对几次后自动移出错题本"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600"
+            >
+              <Settings className="w-3 h-3 text-slate-400" />
+              <span className="hidden sm:inline">错题连对</span>
+              <select
+                aria-label="错题自动移出连对次数"
+                value={wrongRemoveThreshold}
+                onChange={(e) => onThresholdChange(Number(e.target.value))}
+                className="bg-transparent font-bold text-blue-700 focus:outline-none cursor-pointer"
+              >
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                  <option key={n} value={n}>
+                    {n}次移出
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="relative flex-1 min-w-[150px]">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />

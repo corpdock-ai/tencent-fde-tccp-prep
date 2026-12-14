@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Database,
   GraduationCap,
-  Flame,
   Moon,
   Sun,
 } from 'lucide-react';
@@ -23,7 +22,6 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: '学习总览', icon: LayoutDashboard },
   { id: 'knowledge', label: '章节知识点', icon: BookMarked },
   { id: 'practice', label: '章节刷题', icon: BookOpenCheck },
-  { id: 'advanced', label: '高阶章节刷题', icon: Flame },
   { id: 'exam', label: '模拟考试', icon: FileSpreadsheet },
   { id: 'wrong', label: '错题本', icon: AlertTriangle },
   { id: 'bank', label: '题库管理', icon: Database },
@@ -67,8 +65,9 @@ export default function App() {
   }, [refreshData]);
 
   const handleThresholdChange = async (val) => {
-    await api.updateSettings({ wrongRemoveThreshold: val });
-    refreshData();
+    const res = await api.updateSettings({ wrongRemoveThreshold: val });
+    await refreshData();
+    return res;
   };
 
   const wrongCount = overview?.stats?.wrongBookCount || 0;
@@ -92,7 +91,7 @@ export default function App() {
                 FDE TCCP 刷题系统
               </div>
               <div className="text-[10px] text-slate-400 leading-tight">
-                React + Node.js + SQLite · {overview?.stats?.totalQuestions || 800}题库
+                React + Node.js + SQLite · {overview?.stats?.totalQuestions || 400}题库
               </div>
             </div>
           </div>
@@ -164,6 +163,7 @@ export default function App() {
             overview={overview}
             papers={papers}
             onNavigate={setTab}
+            onThresholdChange={handleThresholdChange}
             onStartChapterPractice={(chapter) => {
               setPracticeFilters({
                 chapter,
@@ -246,24 +246,10 @@ export default function App() {
         {tab === 'practice' && (
           <PracticeView
             key="practice-standard"
-            mode="standard"
             chapters={chapters}
             initialFilters={practiceFilters}
             wrongRemoveThreshold={threshold}
-            onProgressUpdated={refreshData}
-            onOpenKnowledge={(chapterId) => {
-              setKnowledgeChapterId(Number(chapterId));
-              setTab('knowledge');
-            }}
-          />
-        )}
-
-        {tab === 'advanced' && (
-          <PracticeView
-            key="practice-advanced"
-            mode="advanced"
-            chapters={chapters}
-            wrongRemoveThreshold={threshold}
+            onThresholdChange={handleThresholdChange}
             onProgressUpdated={refreshData}
             onOpenKnowledge={(chapterId) => {
               setKnowledgeChapterId(Number(chapterId));

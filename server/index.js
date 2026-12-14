@@ -171,11 +171,24 @@ app.get('/api/settings', (_req, res) => {
 
 app.put('/api/settings', (req, res) => {
   const threshold = parseInt(req.body.wrongRemoveThreshold, 10);
-  if (Number.isNaN(threshold) || threshold < 1 || threshold > 5) {
-    return res.status(400).json({ error: '错题移除连续答对次数需在 1~5 之间' });
+  if (Number.isNaN(threshold) || threshold < 1 || threshold > 10) {
+    return res.status(400).json({ error: '错题移除连续答对次数需在 1~10 之间' });
   }
   setSetting('wrong_remove_threshold', threshold);
-  res.json({ wrongRemoveThreshold: threshold });
+  // Immediately graduate any wrong-book items that already meet the new threshold
+  const autoGraduated = db
+    .prepare(`
+      UPDATE question_progress
+      SET in_wrong_book = 0,
+          consecutive_correct_in_wrong = 0,
+          removed_from_wrong_count = removed_from_wrong_count + 1
+      WHERE in_wrong_book = 1 AND consecutive_correct_in_wrong >= ?
+    `)
+    .run(threshold);
+  res.json({
+    wrongRemoveThreshold: threshold,
+    autoRemovedCount: autoGraduated.changes || 0,
+  });
 });
 
 app.get('/api/overview', (_req, res) => {
@@ -200,8 +213,6 @@ app.get('/api/overview', (_req, res) => {
     SELECT
       c.id, c.code, c.title, c.official_weight, c.course_url, c.summary,
       COUNT(q.id) AS total_questions,
-      SUM(CASE WHEN q.source != 'advanced_v1' THEN 1 ELSE 0 END) AS standard_questions,
-      SUM(CASE WHEN q.source = 'advanced_v1' THEN 1 ELSE 0 END) AS advanced_questions,
       SUM(CASE WHEN q.type = 'single' THEN 1 ELSE 0 END) AS single_count,
       SUM(CASE WHEN q.type = 'multiple' THEN 1 ELSE 0 END) AS multiple_count,
       SUM(CASE WHEN COALESCE(p.attempts, 0) > 0 THEN 1 ELSE 0 END) AS answered_count,
@@ -248,8 +259,6 @@ app.get('/api/overview', (_req, res) => {
       courseUrl: c.course_url,
       summary: c.summary,
       totalQuestions: c.total_questions || 0,
-      standardQuestions: c.standard_questions || 0,
-      advancedQuestions: c.advanced_questions || 0,
       singleCount: c.single_count || 0,
       multipleCount: c.multiple_count || 0,
       answeredCount: c.answered_count || 0,
@@ -329,7 +338,6 @@ app.get('/api/questions', (req, res) => {
     chapter,
     type,
     source,
-    tier,
     difficulty,
     search,
     onlyWrong,
@@ -349,11 +357,6 @@ app.get('/api/questions', (req, res) => {
   if (type && (type === 'single' || type === 'multiple')) {
     where.push('q.type = ?');
     params.push(type);
-  }
-  if (tier === 'advanced') {
-    where.push("q.source = 'advanced_v1'");
-  } else if (tier === 'standard') {
-    where.push("q.source != 'advanced_v1'");
   }
   if (source && source !== 'all') {
     where.push('q.source = ?');
@@ -618,7 +621,7 @@ app.post('/api/wrong-book/:id/remove', (req, res) => {
   res.json({ questionId: id, inWrongBook: false });
 });
 
-// ==================== 5 CURATED PAPERS & MOCK EXAMS ====================
+// ==================== 10 CURATED PAPERS & MOCK EXAMS ====================
 
 app.get('/api/papers', (_req, res) => {
   const papers = db.prepare(`

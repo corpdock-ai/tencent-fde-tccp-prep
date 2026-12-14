@@ -368,7 +368,7 @@ export default function MockExamView({
                 <Monitor className="w-3.5 h-3.5" />
                 1:1 复刻普尔文（Prometric / Surpass）线下机考界面
               </div>
-              <h2 className="text-xl font-bold text-slate-900">5 套精品全真模拟卷</h2>
+              <h2 className="text-xl font-bold text-slate-900">{papers.length || 10} 套精品全真模拟卷</h2>
               <p className="text-xs text-slate-500 mt-1">
                 严格按腾讯云 TCCP 线下考点标准：60 题（单选 40 × 1.5 分 + 多选 20 × 2 分 = 100 分），70 分及格，限时 120 分钟；全屏考场沉浸作答，交卷永久保留成绩并支持试题/错题回顾
               </p>

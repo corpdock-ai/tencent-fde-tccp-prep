@@ -21,6 +21,7 @@ export default function DashboardView({
   onStartPaperExam,
   onReviewExam,
   onOpenKnowledge,
+  onThresholdChange,
   onNavigate,
 }) {
   if (!overview) return null;
@@ -37,10 +38,10 @@ export default function DashboardView({
               腾讯云 FDE TCCP 理论认证备考系统 · 本地 SQLite 持久化
             </div>
             <h1 className="mt-2.5 text-2xl font-bold tracking-tight">
-              FDE TCCP {stats.totalQuestions || 800} 题开源题库 · 5 套全真模拟卷
+              FDE TCCP {stats.totalQuestions || 400} 题开源题库 · {papers.length || 10} 套全真模拟卷
             </h1>
             <p className="mt-1 text-sm text-blue-100">
-              严格对标腾讯云 FDE 官方理论考纲（第 1~10 章）· 400 基础高频 + 400 高阶实战 + 15 官方模拟真题 · 每题可溯源至考点
+              严格对标腾讯云 FDE 官方理论考纲（第 1~10 章）· 融合 15 道官方模拟真题 · 每题可溯源至具体章节与考点
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -56,7 +57,7 @@ export default function DashboardView({
               className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/30 hover:bg-white/25 transition cursor-pointer"
             >
               <FileText className="w-4 h-4" />
-              进入 5 套精品模拟考
+              进入 {papers.length || 10} 套精品模拟考
             </button>
           </div>
         </div>
@@ -69,7 +70,6 @@ export default function DashboardView({
             { label: '通过/总分', value: '70 / 100 分' },
             { label: '题目数量', value: '60 题（40单+20多）' },
             { label: '分值规则', value: '单选1.5分 · 多选2分' },
-            { label: '错题移除', value: `连对 ${settings.wrongRemoveThreshold} 次自动移除` },
           ].map((item) => (
             <div
               key={item.label}
@@ -79,6 +79,25 @@ export default function DashboardView({
               <div className="mt-0.5 text-sm font-semibold">{item.value}</div>
             </div>
           ))}
+          <div className="rounded-xl bg-white/15 px-3 py-2 backdrop-blur-sm border border-white/25">
+            <div className="text-[11px] text-blue-100/90">错题移除（可配置）</div>
+            <div className="mt-0.5 flex items-center gap-1 text-sm font-semibold">
+              <span>连对</span>
+              <select
+                aria-label="配置错题自动移出次数"
+                value={settings.wrongRemoveThreshold}
+                onChange={(e) => onThresholdChange?.(Number(e.target.value))}
+                className="rounded bg-white/20 hover:bg-white/30 px-1.5 py-0.5 text-xs font-bold text-white border border-white/30 focus:outline-none cursor-pointer"
+              >
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                  <option key={n} value={n} className="text-slate-900 bg-white">
+                    {n} 次
+                  </option>
+                ))}
+              </select>
+              <span>移出</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -248,7 +267,7 @@ export default function DashboardView({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 rounded-2xl bg-white p-6 border border-slate-200/80 shadow-xs">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-slate-900">5 套精品全真模拟卷</h2>
+            <h2 className="text-lg font-bold text-slate-900">{papers.length || 10} 套精品全真模拟卷</h2>
             <button
               onClick={() => onNavigate('exam')}
               className="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
