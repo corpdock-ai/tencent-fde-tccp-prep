@@ -21,6 +21,7 @@ import {
   Eye,
   FileWarning,
   Monitor,
+  Flame,
 } from 'lucide-react';
 import { api } from '../api';
 import { shuffleQuestionOptions, toOriginalAnswer } from '../utils/shuffleOptions';
@@ -387,6 +388,14 @@ export default function MockExamView({
                 />
               </div>
               <button
+                onClick={() => startRandomExam('advanced_ch06_10')}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-purple-700 transition cursor-pointer"
+              >
+                <Flame className="w-3.5 h-3.5" />
+                后5章高阶专项考（60题）
+              </button>
+              <button
                 onClick={() => startRandomExam('standard_60')}
                 disabled={loading}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition cursor-pointer"
@@ -676,8 +685,8 @@ export default function MockExamView({
                   >
                     <span>{idx + 1}</span>
                     {isFlag && (
-                      <span
-                        className="absolute top-[2px] right-[4px] w-[7px] h-[7px] rounded-full bg-[#fbbf24]"
+                      <Flag
+                        className="absolute top-[3px] right-[4px] w-[10px] h-[10px] fill-[#fbbf24] text-[#fbbf24] drop-shadow-xs"
                         aria-label="已标记"
                       />
                     )}
@@ -722,60 +731,64 @@ export default function MockExamView({
                 </div>
               </div>
 
-              {/* Minimal Surpass Footer Strip inside Exam Window */}
-              <footer className="bg-[#f4f6f9] border-t border-[#d5dbe3] px-5 h-[44px] flex items-center justify-between gap-3 shrink-0">
+              {/* Minimal Surpass Footer Strip inside Exam Window: Blue Flag immediately left of 返回, then 下一题 */}
+              <footer className="bg-[#f4f6f9] border-t border-[#d5dbe3] px-5 h-[46px] flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
-                    className={`inline-flex items-center gap-1 h-[28px] px-2.5 rounded-[3px] border text-[12px] cursor-pointer transition ${
-                      flagged[q.id]
-                        ? 'bg-[#fff9db] border-[#d4a017] text-[#92400e] font-semibold'
-                        : 'bg-white border-[#c4cdd8] text-[#4b5563] hover:bg-[#eef2f6]'
-                    }`}
-                  >
-                    <Flag
-                      className={`w-3 h-3 ${flagged[q.id] ? 'fill-[#d4a017] text-[#b45309]' : ''}`}
-                    />
-                    {flagged[q.id] ? '已标记' : '标记'}
-                  </button>
-
-                  <button
-                    type="button"
                     onClick={() => setShowOverviewModal(true)}
-                    className="inline-flex items-center gap-1 h-[28px] px-2.5 rounded-[3px] border border-[#c4cdd8] bg-white hover:bg-[#eef2f6] text-[#4b5563] text-[12px] cursor-pointer"
+                    className="inline-flex items-center gap-1 h-[30px] px-2.5 rounded-[3px] border border-[#c4cdd8] bg-white hover:bg-[#eef2f6] text-[#4b5563] text-[12px] cursor-pointer"
                   >
-                    <LayoutGrid className="w-3 h-3" />
+                    <LayoutGrid className="w-3.5 h-3.5" />
                     题卡 ({answeredTotal}/{totalCount})
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setShowExitModal(true)}
-                    className="h-[28px] px-2 text-[12px] text-[#6b7280] hover:text-[#1f2937] cursor-pointer"
+                    className="h-[30px] px-2 text-[12px] text-[#6b7280] hover:text-[#1f2937] cursor-pointer"
                   >
                     退出
                   </button>
                 </div>
 
                 <div className="hidden md:block text-[11px] text-[#8c95a6]">
-                  快捷：A–D 选答 · ← / → 切题 · F 标记
+                  快捷：A–D 选答 · ← / → 切题 · F 标旗
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {/* Authentic Surpass Blue Flag Icon Button right beside 返回 */}
+                  <button
+                    type="button"
+                    onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                    title={flagged[q.id] ? '已标记本题（点击取消标记）' : '标记本题（待复查）'}
+                    aria-label={flagged[q.id] ? '取消标记本题' : '标记本题'}
+                    className={`inline-flex items-center justify-center h-[32px] w-[36px] rounded-[3px] border transition cursor-pointer ${
+                      flagged[q.id]
+                        ? 'bg-[#0058e6] border-[#0046b8] text-white shadow-xs'
+                        : 'bg-white border-[#0058e6]/60 text-[#0058e6] hover:bg-[#eff6ff] hover:border-[#0058e6]'
+                    }`}
+                  >
+                    <Flag
+                      className={`w-4 h-4 ${
+                        flagged[q.id] ? 'fill-white text-white' : 'fill-[#0058e6] text-[#0058e6]'
+                      }`}
+                    />
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => goToExamQuestion(currentIdx - 1)}
                     disabled={currentIdx === 0}
-                    className="inline-flex items-center gap-0.5 h-[30px] px-3.5 rounded-[3px] border border-[#b8c2cf] bg-white hover:bg-[#eef2f6] text-[#374151] text-[12px] font-medium disabled:opacity-40 cursor-pointer"
+                    className="inline-flex items-center gap-0.5 h-[32px] px-4 rounded-[3px] border border-[#b8c2cf] bg-white hover:bg-[#eef2f6] text-[#374151] text-[13px] font-medium disabled:opacity-40 cursor-pointer"
                   >
-                    <ChevronLeft className="w-3.5 h-3.5" /> 上一题
+                    <ChevronLeft className="w-3.5 h-3.5" /> 返回
                   </button>
                   {currentIdx < totalCount - 1 ? (
                     <button
                       type="button"
                       onClick={() => goToExamQuestion(currentIdx + 1)}
-                      className="inline-flex items-center gap-0.5 h-[30px] px-4 rounded-[3px] bg-[#0058e6] hover:bg-[#0046b8] text-white text-[12px] font-medium cursor-pointer"
+                      className="inline-flex items-center gap-0.5 h-[32px] px-4 rounded-[3px] bg-[#0058e6] hover:bg-[#0046b8] text-white text-[13px] font-medium cursor-pointer"
                     >
                       下一题 <ChevronRight className="w-3.5 h-3.5" />
                     </button>
@@ -783,7 +796,7 @@ export default function MockExamView({
                     <button
                       type="button"
                       onClick={() => setShowSubmitModal(true)}
-                      className="inline-flex items-center gap-0.5 h-[30px] px-4 rounded-[3px] bg-[#df4c41] hover:bg-[#9e534c] text-white text-[12px] font-medium cursor-pointer"
+                      className="inline-flex items-center gap-0.5 h-[32px] px-4 rounded-[3px] bg-[#df4c41] hover:bg-[#9e534c] text-white text-[13px] font-medium cursor-pointer"
                     >
                       完成考试
                     </button>

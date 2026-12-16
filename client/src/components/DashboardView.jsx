@@ -38,10 +38,10 @@ export default function DashboardView({
               腾讯云 FDE TCCP 理论认证备考系统 · 本地 SQLite 持久化
             </div>
             <h1 className="mt-2.5 text-2xl font-bold tracking-tight">
-              FDE TCCP {stats.totalQuestions || 400} 题开源题库 · {papers.length || 10} 套全真模拟卷
+              FDE TCCP {stats.totalQuestions || 600} 题开源题库 · {papers.length || 10} 套全真模拟卷
             </h1>
             <p className="mt-1 text-sm text-blue-100">
-              严格对标腾讯云 FDE 官方理论考纲（第 1~10 章）· 融合 15 道官方模拟真题 · 每题可溯源至具体章节与考点
+              严格对标腾讯云 FDE 官方理论考纲（第 1~10 章）· 400 全章核心 + 200 后五章高阶强化（CH06~10）· 15 官方模拟真题
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">

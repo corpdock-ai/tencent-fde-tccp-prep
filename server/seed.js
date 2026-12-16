@@ -292,17 +292,17 @@ function seed() {
     upsertChapter.run(ch.id, ch.code, ch.title, ch.official_weight, courseUrl, summary, notesMd, fullMd);
   }
 
-  // Remove deprecated advanced_v1 questions safely (never deleting any question referenced in exam_answers)
+  // Clean any deprecated Ch01-05 advanced_v1 questions (keep Ch06-10 high-priority advanced bank)
   const removedAdv = db
     .prepare(
-      "DELETE FROM questions WHERE source = 'advanced_v1' AND id NOT IN (SELECT DISTINCT question_id FROM exam_answers)"
+      "DELETE FROM questions WHERE source = 'advanced_v1' AND chapter_id < 6 AND id NOT IN (SELECT DISTINCT question_id FROM exam_answers)"
     )
     .run();
   if (removedAdv.changes > 0) {
-    console.log(`[Seed] Cleaned ${removedAdv.changes} deprecated advanced_v1 questions.`);
+    console.log(`[Seed] Cleaned ${removedAdv.changes} deprecated Ch01-05 advanced_v1 questions.`);
   }
 
-  // 2. Collect all 400 core exam questions: Official 15 + Existing 200 + Expanded 185 = 400
+  // 2. Collect 400 core exam questions + 200 Ch06-10 advanced reinforcement questions = 600 total
   const official15 = loadJsonIfExists(resolveSeedPath('data', 'official_mock_15.json'));
   const existing200 = loadJsonIfExists(resolveSeedPath('question_bank_200.json')).filter(
     (q) => q.chapter >= 1 && q.chapter <= 10
@@ -319,6 +319,11 @@ function seed() {
   for (const f of expandedFiles) {
     expandedAll = expandedAll.concat(loadJsonIfExists(resolveSeedPath('data', f)));
   }
+
+  // 200 targeted advanced scenario questions focused on Chapters 06-10 (the real-exam high-difficulty chapters)
+  const advancedCh06To10 = loadJsonIfExists(resolveSeedPath('data', 'advanced_ch06_10.json')).filter(
+    (q) => q.chapter >= 6 && q.chapter <= 10
+  );
 
   const upsertQuestion = db.prepare(`
     INSERT INTO questions (
@@ -403,6 +408,27 @@ function seed() {
       normalizeAnswer(q.answer),
       (q.explanation || '').trim(),
       1
+    );
+    insertedCount++;
+  }
+
+  // Insert 200 Ch06-10 advanced reinforcement questions
+  for (const q of advancedCh06To10) {
+    const code = String(q.question_code || q.id).trim().toUpperCase();
+    upsertQuestion.run(
+      code,
+      Number(q.chapter),
+      q.section || '',
+      q.keyPoint || q.key_point || '',
+      q.type,
+      q.style || 'advanced_case',
+      'advanced_v1',
+      Number(q.difficulty) || 3,
+      q.question.trim(),
+      JSON.stringify(q.options),
+      normalizeAnswer(q.answer),
+      (q.explanation || '').trim(),
+      0
     );
     insertedCount++;
   }
@@ -573,7 +599,7 @@ function ensureSeeded() {
   initSchema();
   const count = db.prepare('SELECT COUNT(*) as c FROM questions').get().c;
   if (count === 0) {
-    console.log('[Server] Empty database detected, auto-seeding 400-question bank & 10 mock exam papers...');
+    console.log('[Server] Empty database detected, auto-seeding 600-question bank (400 core + 200 Ch06-10 advanced) & 10 mock papers...');
     seed();
   }
 }

@@ -195,6 +195,8 @@ app.get('/api/overview', (_req, res) => {
   const stats = db.prepare(`
     SELECT
       COUNT(q.id) AS total_questions,
+      SUM(CASE WHEN q.source != 'advanced_v1' THEN 1 ELSE 0 END) AS standard_questions,
+      SUM(CASE WHEN q.source = 'advanced_v1' THEN 1 ELSE 0 END) AS advanced_questions,
       SUM(CASE WHEN q.type = 'single' THEN 1 ELSE 0 END) AS single_count,
       SUM(CASE WHEN q.type = 'multiple' THEN 1 ELSE 0 END) AS multiple_count,
       SUM(CASE WHEN q.source = 'official_mock' THEN 1 ELSE 0 END) AS official_count,
@@ -213,6 +215,8 @@ app.get('/api/overview', (_req, res) => {
     SELECT
       c.id, c.code, c.title, c.official_weight, c.course_url, c.summary,
       COUNT(q.id) AS total_questions,
+      SUM(CASE WHEN q.source != 'advanced_v1' THEN 1 ELSE 0 END) AS standard_questions,
+      SUM(CASE WHEN q.source = 'advanced_v1' THEN 1 ELSE 0 END) AS advanced_questions,
       SUM(CASE WHEN q.type = 'single' THEN 1 ELSE 0 END) AS single_count,
       SUM(CASE WHEN q.type = 'multiple' THEN 1 ELSE 0 END) AS multiple_count,
       SUM(CASE WHEN COALESCE(p.attempts, 0) > 0 THEN 1 ELSE 0 END) AS answered_count,
@@ -259,6 +263,8 @@ app.get('/api/overview', (_req, res) => {
       courseUrl: c.course_url,
       summary: c.summary,
       totalQuestions: c.total_questions || 0,
+      standardQuestions: c.standard_questions || 0,
+      advancedQuestions: c.advanced_questions || 0,
       singleCount: c.single_count || 0,
       multipleCount: c.multiple_count || 0,
       answeredCount: c.answered_count || 0,
@@ -276,6 +282,8 @@ app.get('/api/chapters', (_req, res) => {
     SELECT
       c.id, c.code, c.title, c.official_weight, c.course_url, c.summary,
       COUNT(q.id) AS total_questions,
+      SUM(CASE WHEN q.source != 'advanced_v1' THEN 1 ELSE 0 END) AS standard_questions,
+      SUM(CASE WHEN q.source = 'advanced_v1' THEN 1 ELSE 0 END) AS advanced_questions,
       SUM(CASE WHEN q.type = 'single' THEN 1 ELSE 0 END) AS single_count,
       SUM(CASE WHEN q.type = 'multiple' THEN 1 ELSE 0 END) AS multiple_count,
       SUM(CASE WHEN COALESCE(p.attempts, 0) > 0 THEN 1 ELSE 0 END) AS answered_count,
@@ -338,6 +346,7 @@ app.get('/api/questions', (req, res) => {
     chapter,
     type,
     source,
+    tier,
     difficulty,
     search,
     onlyWrong,
@@ -357,6 +366,11 @@ app.get('/api/questions', (req, res) => {
   if (type && (type === 'single' || type === 'multiple')) {
     where.push('q.type = ?');
     params.push(type);
+  }
+  if (tier === 'advanced') {
+    where.push("q.source = 'advanced_v1'");
+  } else if (tier === 'standard') {
+    where.push("q.source != 'advanced_v1'");
   }
   if (source && source !== 'all') {
     where.push('q.source = ?');
@@ -688,7 +702,7 @@ app.get('/api/papers/:id', (req, res) => {
 });
 
 app.post('/api/exams/generate', (req, res) => {
-  const mode = req.body.mode || 'standard_60'; // 'standard_60' or 'quick_15'
+  const mode = req.body.mode || 'standard_60'; // 'standard_60' | 'quick_15' | 'advanced_ch06_10'
   const quota =
     mode === 'quick_15'
       ? {
@@ -703,6 +717,19 @@ app.post('/api/exams/generate', (req, res) => {
           9: { single: 1, multiple: 0 },
           10: { single: 1, multiple: 1 },
         }
+      : mode === 'advanced_ch06_10'
+      ? {
+          1: { single: 0, multiple: 0 },
+          2: { single: 0, multiple: 0 },
+          3: { single: 0, multiple: 0 },
+          4: { single: 0, multiple: 0 },
+          5: { single: 0, multiple: 0 },
+          6: { single: 8, multiple: 4 },
+          7: { single: 8, multiple: 4 },
+          8: { single: 8, multiple: 4 },
+          9: { single: 8, multiple: 4 },
+          10: { single: 8, multiple: 4 },
+        }
       : {
           1: { single: 5, multiple: 2 },
           2: { single: 3, multiple: 2 },
@@ -716,6 +743,7 @@ app.post('/api/exams/generate', (req, res) => {
           10: { single: 4, multiple: 2 },
         };
 
+  const sourceClause = mode === 'advanced_ch06_10' ? "AND q.source = 'advanced_v1'" : '';
   const singles = [];
   const multiples = [];
 
@@ -724,13 +752,13 @@ app.post('/api/exams/generate', (req, res) => {
     const mNeed = quota[ch].multiple;
     if (sNeed > 0) {
       const rows = db
-        .prepare(`${QUESTION_SELECT} WHERE q.chapter_id = ? AND q.type = 'single' ORDER BY RANDOM() LIMIT ?`)
+        .prepare(`${QUESTION_SELECT} WHERE q.chapter_id = ? AND q.type = 'single' ${sourceClause} ORDER BY RANDOM() LIMIT ?`)
         .all(ch, sNeed);
       singles.push(...rows);
     }
     if (mNeed > 0) {
       const rows = db
-        .prepare(`${QUESTION_SELECT} WHERE q.chapter_id = ? AND q.type = 'multiple' ORDER BY RANDOM() LIMIT ?`)
+        .prepare(`${QUESTION_SELECT} WHERE q.chapter_id = ? AND q.type = 'multiple' ${sourceClause} ORDER BY RANDOM() LIMIT ?`)
         .all(ch, mNeed);
       multiples.push(...rows);
     }
@@ -740,12 +768,20 @@ app.post('/api/exams/generate', (req, res) => {
   const singlePoints = mode === 'quick_15' ? 6 : 1.5;
   const multiplePoints = mode === 'quick_15' ? 8 : 2;
   const totalScore = singles.length * singlePoints + multiples.length * multiplePoints;
+  const paperCode =
+    mode === 'quick_15' ? 'RANDOM-15' : mode === 'advanced_ch06_10' ? 'ADV-CH06-10' : 'RANDOM-60';
+  const paperTitle =
+    mode === 'quick_15'
+      ? '15题极速模拟考（10单+5多）'
+      : mode === 'advanced_ch06_10'
+      ? '后 5 章高阶实战专项考（CH06–CH10 · 60题）'
+      : '全真随机模拟考（60题官方标准）';
 
   res.json({
     paper: {
       id: null,
-      code: mode === 'quick_15' ? 'RANDOM-15' : 'RANDOM-60',
-      title: mode === 'quick_15' ? '15题极速模拟考（10单+5多）' : '全真随机模拟考（60题官方标准）',
+      code: paperCode,
+      title: paperTitle,
       durationMinutes: mode === 'quick_15' ? 30 : 120,
       passScore: Math.round(totalScore * 0.7),
       totalScore,

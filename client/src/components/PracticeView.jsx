@@ -12,6 +12,7 @@ import {
   ExternalLink,
   RotateCcw,
   Settings,
+  Flame,
 } from 'lucide-react';
 import { api } from '../api';
 import {
@@ -26,10 +27,12 @@ const SOURCE_LABELS = {
   official_mock: { text: '官方模拟真题', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
   expanded_v2: { text: '精品扩充题', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
   curated_v1: { text: '核心原题库', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+  advanced_v1: { text: '后5章高阶题', cls: 'bg-purple-100 text-purple-700 border-purple-200' },
   custom: { text: '自定义新题', cls: 'bg-purple-100 text-purple-700 border-purple-200' },
 };
 
 export default function PracticeView({
+  mode = 'standard',
   chapters,
   initialFilters,
   wrongRemoveThreshold,
@@ -37,10 +40,12 @@ export default function PracticeView({
   onProgressUpdated,
   onOpenKnowledge,
 }) {
+  const isAdvanced = mode === 'advanced';
   const [filters, setFilters] = useState({
     chapter: 'all',
     type: 'all',
     source: 'all',
+    difficulty: 'all',
     status: 'all', // all | unanswered | wrong | starred
     shuffle: false,
     shuffleOptions: true,
@@ -67,7 +72,9 @@ export default function PracticeView({
       const params = {
         chapter: filters.chapter,
         type: filters.type === 'all' ? '' : filters.type,
-        source: filters.source,
+        tier: isAdvanced ? 'advanced' : 'standard',
+        source: isAdvanced ? '' : filters.source,
+        difficulty: isAdvanced && filters.difficulty !== 'all' ? filters.difficulty : '',
         search: filters.search,
         shuffle: filters.shuffle ? 'true' : '',
         onlyWrong: filters.status === 'wrong',
@@ -246,22 +253,45 @@ export default function PracticeView({
     onProgressUpdated?.();
   };
 
+  const visibleChapters = isAdvanced
+    ? chapters.filter((c) => Number(c.id) >= 6)
+    : chapters;
+
   return (
     <div className="space-y-2.5">
+      {isAdvanced && (
+        <div className="rounded-xl bg-gradient-to-r from-purple-50 via-blue-50/50 to-slate-50 border border-purple-200 px-3.5 py-2 flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-purple-100 text-purple-700 shrink-0">
+            <Flame className="w-3.5 h-3.5" />
+          </span>
+          <span className="font-bold text-slate-900">后 5 章高阶实战强化（CH06–CH10 · 200 题）</span>
+          <span className="text-[11px] text-slate-600">
+            紧扣真实考场拉分重灾区（进场挖真需求 / 交付验收 / 组织沉淀 / 12周养成 / 安全治理与护栏）· 每章 40 道场景实战题
+          </span>
+        </div>
+      )}
+
       {/* Filter Bar */}
       <div className="rounded-xl bg-white px-3 py-2 border border-slate-200/80 shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           <select
             value={filters.chapter}
             onChange={(e) => setFilters((f) => ({ ...f, chapter: e.target.value }))}
-            className="max-w-[190px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
+            className="max-w-[205px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
           >
-            <option value="all">全部 10 个考试章节</option>
-            {chapters.map((c) => (
-              <option key={c.id} value={String(c.id)}>
-                {c.code} {c.title} ({c.totalQuestions}题)
-              </option>
-            ))}
+            <option value="all">
+              {isAdvanced ? '全部后 5 章高阶强化 (200题)' : '全部 10 个考试章节 (400题)'}
+            </option>
+            {visibleChapters.map((c) => {
+              const cnt = isAdvanced
+                ? c.advancedQuestions ?? 40
+                : c.standardQuestions ?? c.totalQuestions;
+              return (
+                <option key={c.id} value={String(c.id)}>
+                  {c.code} {c.title} ({cnt}题)
+                </option>
+              );
+            })}
           </select>
 
           <select
@@ -274,17 +304,29 @@ export default function PracticeView({
             <option value="multiple">仅多选题</option>
           </select>
 
-          <select
-            value={filters.source}
-            onChange={(e) => setFilters((f) => ({ ...f, source: e.target.value }))}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
-          >
-            <option value="all">全部来源</option>
-            <option value="official_mock">官方模拟真题 (15题)</option>
-            <option value="expanded_v2">精品扩充题 (185题)</option>
-            <option value="curated_v1">核心原题库 (200题)</option>
-            <option value="custom">自定义新增题</option>
-          </select>
+          {isAdvanced ? (
+            <select
+              value={filters.difficulty}
+              onChange={(e) => setFilters((f) => ({ ...f, difficulty: e.target.value }))}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
+            >
+              <option value="all">全部高阶难度</option>
+              <option value="3">高阶实战 (L3)</option>
+              <option value="4">专家攻坚 (L4)</option>
+            </select>
+          ) : (
+            <select
+              value={filters.source}
+              onChange={(e) => setFilters((f) => ({ ...f, source: e.target.value }))}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
+            >
+              <option value="all">全部来源</option>
+              <option value="official_mock">官方模拟真题 (15题)</option>
+              <option value="expanded_v2">精品扩充题 (185题)</option>
+              <option value="curated_v1">核心原题库 (200题)</option>
+              <option value="custom">自定义新增题</option>
+            </select>
+          )}
 
           <select
             value={filters.status}

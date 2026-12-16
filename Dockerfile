@@ -21,10 +21,10 @@ COPY server ./server
 COPY --from=backend-deps /build/server/node_modules ./server/node_modules
 COPY --from=frontend-builder /build/client/dist ./client/dist
 
-# Bundle open-source question bank (400 questions) & distilled chapter notes into /app/seed-data
+# Bundle open-source question bank (600 questions: 400 core + 200 Ch06-10 advanced) & distilled notes
 # Kept separate from /app/data so mounting a persistent volume never hides seed files
 COPY question_bank_200.json notes_*.md ./seed-data/
-COPY data/official_mock_15.json data/expanded_*.json ./seed-data/data/
+COPY data/official_mock_15.json data/expanded_*.json data/advanced_ch06_10.json ./seed-data/data/
 
 RUN mkdir -p /app/data && chown -R node:node /app
 

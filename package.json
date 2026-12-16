@@ -1,7 +1,7 @@
 {
   "name": "tencent-fde-tccp-prep",
   "version": "1.0.0",
-  "description": "腾讯云人工智能前沿部署工程师 (FDE / TCCP) 开源智能刷题与模拟考试系统 — 含 400 题开源精品题库、10 套普尔文全真模拟卷、10 章高频速记与 Docker 一键部署",
+  "description": "腾讯云人工智能前沿部署工程师 (FDE / TCCP) 开源智能刷题与模拟考试系统 — 含 600 题开源题库（400全章核心+200后五章高阶强化）、10 套普尔文全真模拟卷与 Docker 一键部署",
   "license": "MIT",
   "repository": {
     "type": "git",
