@@ -130,6 +130,22 @@ test('Random, advanced, quick and revision exams plus scoring and history', asyn
   }
 });
 
+test('Quick exams sample five distinct multiple-choice chapters across the whole syllabus', async (t) => {
+  const seen = new Set();
+  for (const value of [0, 0.999]) {
+    const rng = t.mock.method(Math, 'random', () => value);
+    const data = await api('exams/generate', { mode: 'quick_15' });
+    rng.mock.restore();
+    checkPaper(data, true, false);
+    const chapters = type => new Set(data.questions.filter(q => q.type === type).map(q => q.chapterId));
+    assert.equal(chapters('single').size, 10);
+    const multi = chapters('multiple');
+    assert.equal(multi.size, 5);
+    for (const id of multi) seen.add(id);
+  }
+  assert.equal(seen.size, 10);
+});
+
 test('Passing boundary, missing/extra choices, blank answers and invalid submissions', async () => {
   const { questions } = await api('papers/1');
   const answers = questions.map((q, i) => ({ questionId: q.id, userAnswer: i < 45 ? q.answer : '' }));

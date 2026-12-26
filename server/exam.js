@@ -16,9 +16,17 @@ const alternate = {
   10: { single: 1, multiple: 4 },
 };
 
-const quick = Object.fromEntries(Object.keys(standard).map(id => [
-  id, { single: 1, multiple: [1, 3, 6, 7, 10].includes(Number(id)) ? 1 : 0 },
-]));
+// One single per chapter. Sample five different chapters for the multiple-choice block.
+function quick(random = Math.random) {
+  const chapters = Object.keys(standard);
+  const quota = Object.fromEntries(chapters.map(id => [id, { single: 1, multiple: 0 }]));
+  for (let i = 0; i < 5; i++) {
+    const [id] = chapters.splice(Math.floor(random() * chapters.length), 1);
+    quota[id].multiple = 1;
+  }
+  return quota;
+}
+
 const advanced = Object.fromEntries([6, 7, 8, 9, 10].map(id => [id, { single: 8, multiple: 4 }]));
 const revision = {
   1: { single: 3, multiple: 1 },

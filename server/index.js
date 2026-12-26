@@ -722,7 +722,8 @@ app.get('/api/papers/:id', (req, res) => {
 app.post('/api/exams/generate', (req, res) => {
   const mode = req.body.mode || 'standard_60';
   if (!Object.hasOwn(modes, mode)) return res.status(400).json({ error: '不支持的试卷类型' });
-  const { quota, source, ...paper } = modes[mode];
+  const { quota: plan, source, ...paper } = modes[mode];
+  const quota = typeof plan === 'function' ? plan() : plan;
   // Older releases included retired CH01–05 advanced questions. Keep them for history only.
   const sourceFilter = source ? 'AND q.source = ?' : `AND NOT ${ARCHIVED}`;
   const pick = db.prepare(`${QUESTION_SELECT}
