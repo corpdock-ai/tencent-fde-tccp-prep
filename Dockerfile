@@ -21,10 +21,10 @@ COPY server ./server
 COPY --from=backend-deps /build/server/node_modules ./server/node_modules
 COPY --from=frontend-builder /build/client/dist ./client/dist
 
-# Bundle open-source question bank (600 questions: 400 core + 200 Ch06-10 advanced) & distilled notes
+# Bundle open-source question bank (615 questions: 400 core + 15 revision + 200 Ch06-10 advanced) & distilled notes
 # Kept separate from /app/data so mounting a persistent volume never hides seed files
 COPY question_bank_200.json notes_*.md ./seed-data/
-COPY data/official_mock_15.json data/expanded_*.json data/advanced_ch06_10.json ./seed-data/data/
+COPY data/official_mock_15.json data/revision_202612.json data/expanded_*.json data/advanced_ch06_10.json ./seed-data/data/
 
 RUN mkdir -p /app/data && chown -R node:node /app
 
@@ -35,6 +35,10 @@ ENV NODE_ENV=production \
     TZ=Asia/Shanghai
 
 USER node
+
+# Verify the bundled seed and frontend on each target architecture without baking a database into the image.
+RUN test -s client/dist/index.html && DB_PATH=:memory: node server/seed.js
+
 EXPOSE 3001
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \

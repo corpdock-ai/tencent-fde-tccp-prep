@@ -4,6 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const { db, DB_PATH, getSetting, setSetting } = require('./db');
 const { ensureSeeded } = require('./seed');
+const { modes, full } = require('./exam');
+const { lessonUrl } = require('./course');
 
 ensureSeeded();
 
@@ -40,7 +42,7 @@ function hydrateQuestion(row) {
     chapterCode: row.chapter_code || `CH${String(row.chapter_id).padStart(2, '0')}`,
     chapterTitle: row.chapter_title || '',
     chapterWeight: row.official_weight || 0,
-    courseUrl: row.course_url || '',
+    courseUrl: lessonUrl(row.chapter_id, row.section, row.course_url || ''),
     section: row.section || '',
     keyPoint: row.key_point || '',
     type: row.type,
@@ -69,6 +71,8 @@ function hydrateQuestion(row) {
   };
 }
 
+// Pre-1.2 databases may retain retired questions referenced by past exams.
+const ARCHIVED = "(q.source = 'advanced_v1' AND q.chapter_id < 6)";
 const QUESTION_SELECT = `
   SELECT
     q.*,
@@ -209,6 +213,7 @@ app.get('/api/overview', (_req, res) => {
       SUM(COALESCE(p.correct_count, 0)) AS total_correct_attempts
     FROM questions q
     LEFT JOIN question_progress p ON p.question_id = q.id
+    WHERE NOT ${ARCHIVED}
   `).get();
 
   const chapters = db.prepare(`
@@ -223,7 +228,7 @@ app.get('/api/overview', (_req, res) => {
       SUM(CASE WHEN COALESCE(p.attempts, 0) > 0 AND p.last_is_correct = 1 THEN 1 ELSE 0 END) AS correct_count,
       SUM(CASE WHEN COALESCE(p.in_wrong_book, 0) = 1 THEN 1 ELSE 0 END) AS wrong_count
     FROM chapters c
-    LEFT JOIN questions q ON q.chapter_id = c.id
+    LEFT JOIN questions q ON q.chapter_id = c.id AND NOT ${ARCHIVED}
     LEFT JOIN question_progress p ON p.question_id = q.id
     GROUP BY c.id
     ORDER BY c.id ASC
@@ -289,7 +294,7 @@ app.get('/api/chapters', (_req, res) => {
       SUM(CASE WHEN COALESCE(p.attempts, 0) > 0 THEN 1 ELSE 0 END) AS answered_count,
       SUM(CASE WHEN COALESCE(p.in_wrong_book, 0) = 1 THEN 1 ELSE 0 END) AS wrong_count
     FROM chapters c
-    LEFT JOIN questions q ON q.chapter_id = c.id
+    LEFT JOIN questions q ON q.chapter_id = c.id AND NOT ${ARCHIVED}
     LEFT JOIN question_progress p ON p.question_id = q.id
     GROUP BY c.id
     ORDER BY c.id ASC
@@ -305,7 +310,7 @@ app.get('/api/knowledge', (_req, res) => {
       COUNT(q.id) AS total_questions,
       SUM(CASE WHEN COALESCE(p.in_wrong_book, 0) = 1 THEN 1 ELSE 0 END) AS wrong_count
     FROM chapters c
-    LEFT JOIN questions q ON q.chapter_id = c.id
+    LEFT JOIN questions q ON q.chapter_id = c.id AND NOT ${ARCHIVED}
     LEFT JOIN question_progress p ON p.question_id = q.id
     GROUP BY c.id
     ORDER BY c.id ASC
@@ -313,15 +318,15 @@ app.get('/api/knowledge', (_req, res) => {
 
   // Also attach distinct key points from questions for each chapter
   const kpRows = db.prepare(`
-    SELECT DISTINCT chapter_id, section, key_point
-    FROM questions
-    WHERE key_point != ''
+    SELECT DISTINCT chapter_id, section, key_point, source = 'advanced_v1' AS advanced
+    FROM questions q
+    WHERE key_point != '' AND NOT ${ARCHIVED}
     ORDER BY chapter_id ASC, section ASC
   `).all();
   const kpByChapter = {};
   for (const r of kpRows) {
     if (!kpByChapter[r.chapter_id]) kpByChapter[r.chapter_id] = [];
-    kpByChapter[r.chapter_id].push({ section: r.section, keyPoint: r.key_point });
+    kpByChapter[r.chapter_id].push({ section: r.section, keyPoint: r.key_point, advanced: Boolean(r.advanced) });
   }
 
   res.json(
@@ -368,11 +373,12 @@ app.get('/api/questions', (req, res) => {
     params.push(type);
   }
   if (tier === 'advanced') {
-    where.push("q.source = 'advanced_v1'");
+    where.push("q.source = 'advanced_v1' AND q.chapter_id >= 6");
   } else if (tier === 'standard') {
     where.push("q.source != 'advanced_v1'");
   }
-  if (source && source !== 'all') {
+  where.push(source === 'archived' ? ARCHIVED : `NOT ${ARCHIVED}`);
+  if (source && source !== 'all' && source !== 'archived') {
     where.push('q.source = ?');
     params.push(source);
   }
@@ -390,9 +396,17 @@ app.get('/api/questions', (req, res) => {
     where.push('COALESCE(p.attempts, 0) = 0');
   }
   if (search && search.trim()) {
-    const kw = `%${search.trim()}%`;
-    where.push('(q.question LIKE ? OR q.question_code LIKE ? OR q.section LIKE ? OR q.key_point LIKE ? OR q.explanation LIKE ?)');
-    params.push(kw, kw, kw, kw, kw);
+    const term = search.trim();
+    const aliases = new Set([term, term.replace(/codebuddy/ig, 'WorkBuddy Code'), term.replace(/workbuddy code/ig, 'CodeBuddy')]);
+    const fields = ['question', 'question_code', 'section', 'key_point', 'explanation', 'options_json'];
+    const clauses = [];
+    for (const alias of aliases) {
+      for (const field of fields) {
+        clauses.push(`instr(lower(q.${field}), lower(?)) > 0`);
+        params.push(alias);
+      }
+    }
+    where.push('(' + clauses.join(' OR ') + ')');
   }
 
   let sql = QUESTION_SELECT;
@@ -686,6 +700,10 @@ app.get('/api/papers/:id', (req, res) => {
     ORDER BY pq.sort_order ASC
   `).all(id);
 
+  if (rows.length !== full.questionCount || rows.filter(q => q.type === 'single').length !== full.singleCount) {
+    return res.status(409).json({ error: '本套卷题目缺失或题型已被修改，请检查本地题库或选择随机组卷。' });
+  }
+
   res.json({
     paper: {
       id: paper.id,
@@ -702,94 +720,26 @@ app.get('/api/papers/:id', (req, res) => {
 });
 
 app.post('/api/exams/generate', (req, res) => {
-  const mode = req.body.mode || 'standard_60'; // 'standard_60' | 'quick_15' | 'advanced_ch06_10'
-  const quota =
-    mode === 'quick_15'
-      ? {
-          1: { single: 1, multiple: 1 },
-          2: { single: 1, multiple: 0 },
-          3: { single: 1, multiple: 1 },
-          4: { single: 1, multiple: 0 },
-          5: { single: 1, multiple: 0 },
-          6: { single: 1, multiple: 1 },
-          7: { single: 1, multiple: 1 },
-          8: { single: 1, multiple: 0 },
-          9: { single: 1, multiple: 0 },
-          10: { single: 1, multiple: 1 },
-        }
-      : mode === 'advanced_ch06_10'
-      ? {
-          1: { single: 0, multiple: 0 },
-          2: { single: 0, multiple: 0 },
-          3: { single: 0, multiple: 0 },
-          4: { single: 0, multiple: 0 },
-          5: { single: 0, multiple: 0 },
-          6: { single: 8, multiple: 4 },
-          7: { single: 8, multiple: 4 },
-          8: { single: 8, multiple: 4 },
-          9: { single: 8, multiple: 4 },
-          10: { single: 8, multiple: 4 },
-        }
-      : {
-          1: { single: 5, multiple: 2 },
-          2: { single: 3, multiple: 2 },
-          3: { single: 4, multiple: 2 },
-          4: { single: 4, multiple: 2 },
-          5: { single: 4, multiple: 2 },
-          6: { single: 4, multiple: 2 },
-          7: { single: 4, multiple: 2 },
-          8: { single: 4, multiple: 2 },
-          9: { single: 4, multiple: 2 },
-          10: { single: 4, multiple: 2 },
-        };
-
-  const sourceClause = mode === 'advanced_ch06_10' ? "AND q.source = 'advanced_v1'" : '';
-  const singles = [];
-  const multiples = [];
-
-  for (let ch = 1; ch <= 10; ch++) {
-    const sNeed = quota[ch].single;
-    const mNeed = quota[ch].multiple;
-    if (sNeed > 0) {
-      const rows = db
-        .prepare(`${QUESTION_SELECT} WHERE q.chapter_id = ? AND q.type = 'single' ${sourceClause} ORDER BY RANDOM() LIMIT ?`)
-        .all(ch, sNeed);
-      singles.push(...rows);
-    }
-    if (mNeed > 0) {
-      const rows = db
-        .prepare(`${QUESTION_SELECT} WHERE q.chapter_id = ? AND q.type = 'multiple' ${sourceClause} ORDER BY RANDOM() LIMIT ?`)
-        .all(ch, mNeed);
-      multiples.push(...rows);
+  const mode = req.body.mode || 'standard_60';
+  if (!Object.hasOwn(modes, mode)) return res.status(400).json({ error: '不支持的试卷类型' });
+  const { quota, source, ...paper } = modes[mode];
+  // Older releases included retired CH01–05 advanced questions. Keep them for history only.
+  const sourceFilter = source ? 'AND q.source = ?' : `AND NOT ${ARCHIVED}`;
+  const pick = db.prepare(`${QUESTION_SELECT}
+    WHERE q.chapter_id = ? AND q.type = ? ${sourceFilter} ORDER BY RANDOM() LIMIT ?`);
+  const questions = [];
+  for (const type of ['single', 'multiple']) {
+    for (const [chapter, needed] of Object.entries(quota)) {
+      const count = needed[type];
+      if (!count) continue;
+      const rows = pick.all(Number(chapter), type, ...(source ? [source] : []), count);
+      if (rows.length < count) {
+        return res.status(409).json({ error: `第 ${chapter} 章${type === 'single' ? '单选' : '多选'}题不足，无法生成完整试卷，请检查本地题库。` });
+      }
+      questions.push(...rows.map(hydrateQuestion));
     }
   }
-
-  const all = [...singles, ...multiples].map(hydrateQuestion);
-  const singlePoints = mode === 'quick_15' ? 6 : 1.5;
-  const multiplePoints = mode === 'quick_15' ? 8 : 2;
-  const totalScore = singles.length * singlePoints + multiples.length * multiplePoints;
-  const paperCode =
-    mode === 'quick_15' ? 'RANDOM-15' : mode === 'advanced_ch06_10' ? 'ADV-CH06-10' : 'RANDOM-60';
-  const paperTitle =
-    mode === 'quick_15'
-      ? '15题极速模拟考（10单+5多）'
-      : mode === 'advanced_ch06_10'
-      ? '后 5 章高阶实战专项考（CH06–CH10 · 60题）'
-      : '全真随机模拟考（60题官方标准）';
-
-  res.json({
-    paper: {
-      id: null,
-      code: paperCode,
-      title: paperTitle,
-      durationMinutes: mode === 'quick_15' ? 30 : 120,
-      passScore: Math.round(totalScore * 0.7),
-      totalScore,
-      singlePoints,
-      multiplePoints,
-    },
-    questions: all,
-  });
+  res.json({ paper: { id: null, ...paper, passScore: 70, totalScore: 100 }, questions });
 });
 
 app.post('/api/exams/submit', (req, res) => {
@@ -797,14 +747,34 @@ app.post('/api/exams/submit', (req, res) => {
     mode = 'curated_paper',
     paperId = null,
     title = '模拟考试',
-    answers = [], // [{ questionId, userAnswer }]
+    answers = [],
     durationSeconds = 0,
-    singlePoints = 1.5,
-    multiplePoints = 2,
   } = req.body;
 
-  if (!Array.isArray(answers) || answers.length === 0) {
-    return res.status(400).json({ error: '交卷数据为空' });
+  if (mode !== 'curated_paper' && !Object.hasOwn(modes, mode)) {
+    return res.status(400).json({ error: '不支持的试卷类型' });
+  }
+  const config = mode === 'curated_paper' ? full : modes[mode];
+  const { singlePoints, multiplePoints, questionCount: expected } = config;
+  if (!Array.isArray(answers) || answers.length !== expected) {
+    return res.status(400).json({ error: `需要提交整卷 ${expected} 题，未答题请保留空答案。` });
+  }
+  const lookup = db.prepare(`${QUESTION_SELECT} WHERE q.id = ? AND NOT ${ARCHIVED}`);
+  const submitted = answers.map(item => lookup.get(Number(item?.questionId)));
+  if (submitted.some(q => !q) || new Set(submitted.map(q => q.id)).size !== expected ||
+      submitted.filter(q => q.type === 'single').length !== config.singleCount ||
+      (config.source && submitted.some(q => q.source !== config.source))) {
+    return res.status(409).json({ error: '试卷题目缺失、重复或题型不符，请检查本地题库。' });
+  }
+
+  if (mode === 'curated_paper') {
+    const ids = new Set(db.prepare('SELECT question_id FROM curated_paper_questions WHERE paper_id = ?')
+      .all(paperId).map(row => row.question_id));
+    if (ids.size !== expected || submitted.some(q => !ids.has(q.id))) {
+      return res.status(409).json({ error: '试卷内容已变更，请重新打开套卷。' });
+    }
+  } else if (paperId != null) {
+    return res.status(400).json({ error: '随机组卷无需指定套卷编号。' });
   }
 
   let singleCount = 0;
@@ -815,9 +785,8 @@ app.post('/api/exams/submit', (req, res) => {
   const chapterBreakdown = {};
   const details = [];
 
-  for (const item of answers) {
-    const q = db.prepare(`${QUESTION_SELECT} WHERE q.id = ?`).get(item.questionId);
-    if (!q) continue;
+  for (const [i, item] of answers.entries()) {
+    const q = submitted[i];
 
     const pts = q.type === 'single' ? Number(singlePoints) : Number(multiplePoints);
     if (q.type === 'single') singleCount++;
@@ -831,12 +800,6 @@ app.post('/api/exams/submit', (req, res) => {
 
     if (isCorrect) correctCount++;
     score += earned;
-
-    // Record progress & auto-add wrong questions into wrong book
-    let progress = null;
-    if (normUser !== '' || !isCorrect) {
-      progress = recordAttempt(q.id, normUser, isCorrect);
-    }
 
     if (!chapterBreakdown[q.chapter_id]) {
       chapterBreakdown[q.chapter_id] = {
@@ -856,46 +819,58 @@ app.post('/api/exams/submit', (req, res) => {
       isCorrect,
       earnedScore: earned,
       maxScore: pts,
-      progress,
     });
   }
 
   const passScore = Math.round(totalScore * 0.7);
   const passed = score >= passScore ? 1 : 0;
 
-  const sessionInfo = db.prepare(`
-    INSERT INTO exam_sessions (
-      mode, paper_id, title, total_questions, single_count, multiple_count,
-      correct_count, score, total_score, passed, duration_seconds, chapter_breakdown_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    mode,
-    paperId || null,
-    title,
-    details.length,
-    singleCount,
-    multipleCount,
-    correctCount,
-    Number(score.toFixed(1)),
-    Number(totalScore.toFixed(1)),
-    passed,
-    durationSeconds,
-    JSON.stringify(Object.values(chapterBreakdown).sort((a, b) => a.chapterId - b.chapterId))
-  );
-
-  const insertAns = db.prepare(`
-    INSERT INTO exam_answers (session_id, question_id, user_answer, correct_answer, is_correct, earned_score)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  for (const d of details) {
-    insertAns.run(
-      sessionInfo.lastInsertRowid,
-      d.question.id,
-      d.userAnswer,
-      d.correctAnswer,
-      d.isCorrect ? 1 : 0,
-      d.earnedScore
+  // An unfinished write must not change the wrong book or leave a partial score.
+  let sessionInfo;
+  let transactionStarted = false;
+  try {
+    db.exec('BEGIN IMMEDIATE');
+    transactionStarted = true;
+    sessionInfo = db.prepare(`
+      INSERT INTO exam_sessions (
+        mode, paper_id, title, total_questions, single_count, multiple_count,
+        correct_count, score, total_score, passed, duration_seconds, chapter_breakdown_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      mode,
+      paperId || null,
+      title,
+      details.length,
+      singleCount,
+      multipleCount,
+      correctCount,
+      Number(score.toFixed(1)),
+      Number(totalScore.toFixed(1)),
+      passed,
+      durationSeconds,
+      JSON.stringify(Object.values(chapterBreakdown).sort((a, b) => a.chapterId - b.chapterId))
     );
+
+    const insertAns = db.prepare(`
+      INSERT INTO exam_answers (session_id, question_id, user_answer, correct_answer, is_correct, earned_score)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    for (const d of details) {
+      d.progress = recordAttempt(d.question.id, d.userAnswer, d.isCorrect);
+      insertAns.run(
+        sessionInfo.lastInsertRowid,
+        d.question.id,
+        d.userAnswer,
+        d.correctAnswer,
+        d.isCorrect ? 1 : 0,
+        d.earnedScore
+      );
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    if (transactionStarted) db.exec('ROLLBACK');
+    console.error('[Exam] Could not save exam:', error.message);
+    return res.status(500).json({ error: '交卷保存失败，本次未记分，请重试。' });
   }
 
   res.json({
@@ -955,7 +930,8 @@ app.get('/api/exams/:id', (req, res) => {
       chapterBreakdown: JSON.parse(session.chapter_breakdown_json || '[]'),
     },
     details: ansRows.map((r) => ({
-      question: hydrateQuestion(r),
+      question: hydrateQuestion(r.question_snapshot ? { ...r, ...JSON.parse(r.question_snapshot) } : r),
+      previousVersion: Boolean(r.question_snapshot),
       userAnswer: r.user_answer,
       correctAnswer: r.correct_answer,
       isCorrect: Boolean(r.is_correct),
@@ -974,7 +950,9 @@ if (fs.existsSync(clientDist)) {
   });
 }
 
-app.listen(PORT, () => {
+if (require.main === module) app.listen(PORT, () => {
   console.log(`[Server] FDE TCCP Exam API listening on http://localhost:${PORT}`);
   console.log(`[Server] SQLite DB: ${DB_PATH}`);
 });
+
+module.exports = app;

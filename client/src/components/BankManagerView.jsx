@@ -125,7 +125,7 @@ export default function BankManagerView({ chapters, onBankUpdated }) {
   };
 
   const handleDelete = async (q) => {
-    if (!window.confirm(`确认删除题目 ${q.questionCode} 吗？`)) return;
+    if (!window.confirm(`删除 ${q.questionCode} 会同时删除关联答题记录并影响包含它的套卷，确认继续吗？`)) return;
     await api.deleteQuestion(q.id);
     loadQuestions();
     onBankUpdated?.();
@@ -202,10 +202,13 @@ export default function BankManagerView({ chapters, onBankUpdated }) {
           className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium"
         >
           <option value="all">全部来源</option>
-          <option value="official_mock">官方模拟真题</option>
+          <option value="revision_202612">新版考点专项</option>
+          <option value="official_mock">模拟样题整理</option>
           <option value="expanded_v2">精品扩充题</option>
           <option value="curated_v1">核心原题库</option>
+          <option value="advanced_v1">后五章高阶题</option>
           <option value="custom">自定义新增</option>
+          <option value="archived">旧版归档（前五章高阶题）</option>
         </select>
 
         <div className="relative flex-1 min-w-[200px]">
@@ -219,6 +222,12 @@ export default function BankManagerView({ chapters, onBankUpdated }) {
           />
         </div>
       </div>
+
+      {sourceFilter === 'archived' && (
+        <p className="text-xs leading-5 text-slate-500">
+          旧版前五章高阶题仅供查阅，不计入当前题量和组卷。删除题目会同时删除关联的作答记录。
+        </p>
+      )}
 
       {/* Table */}
       <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs overflow-hidden">
@@ -239,6 +248,12 @@ export default function BankManagerView({ chapters, onBankUpdated }) {
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-slate-400">
                     加载中...
+                  </td>
+                </tr>
+              ) : !questions.length ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-slate-500">
+                    {sourceFilter === 'archived' ? '当前筛选范围内没有归档题。' : '没有匹配的题目。'}
                   </td>
                 </tr>
               ) : (

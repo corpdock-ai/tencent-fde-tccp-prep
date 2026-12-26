@@ -17,7 +17,7 @@ export default function DashboardView({
   papers,
   onStartChapterPractice,
   onStartWrongPractice,
-  onStartOfficialPractice,
+  onStartSourcePractice,
   onStartPaperExam,
   onReviewExam,
   onOpenKnowledge,
@@ -38,19 +38,19 @@ export default function DashboardView({
               腾讯云 FDE TCCP 理论认证备考系统 · 本地 SQLite 持久化
             </div>
             <h1 className="mt-2.5 text-2xl font-bold tracking-tight">
-              FDE TCCP {stats.totalQuestions || 600} 题开源题库 · {papers.length || 10} 套全真模拟卷
+              FDE TCCP {stats.totalQuestions} 题开源题库 · {papers.length || 10} 套全真模拟卷
             </h1>
             <p className="mt-1 text-sm text-blue-100">
-              严格对标腾讯云 FDE 官方理论考纲（第 1~10 章）· 400 全章核心 + 200 后五章高阶强化（CH06~10）· 15 官方模拟真题
+              2026 年 12 月课程更新 · Echo 与 Delta 交接、WorkBuddy Code 选型、ADP 模式与复用成本
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <button
-              onClick={onStartOfficialPractice}
+              onClick={() => onStartSourcePractice('revision_202612')}
               className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0052D9] shadow-sm hover:bg-blue-50 transition cursor-pointer"
             >
               <Award className="w-4 h-4" />
-              刷 15 道官方模拟真题
+              练新版考点 · 15 题
             </button>
             <button
               onClick={() => onNavigate('exam')}
@@ -115,7 +115,9 @@ export default function DashboardView({
             </span>
           </div>
           <div className="mt-2 text-xs text-blue-600 font-medium">
-            含 {stats.officialCount} 道官方模拟原题
+            <button onClick={() => onStartSourcePractice('official_mock')} className="inline-flex items-center gap-1 hover:underline">
+              练习 {stats.officialCount} 道模拟样题整理 <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
@@ -179,14 +181,14 @@ export default function DashboardView({
           <div>
             <h2 className="text-lg font-bold text-slate-900">十大考试章节知识分布 · 单章专项练习</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              题库严格按官方考试占比配比（Ch01~Ch10 合计 100%），点击任意章节即可开始专项刷题
+              百分比为考试分值权重，题量包含专项强化。点击章节开始练习。
             </p>
           </div>
           <button
             onClick={() => onStartChapterPractice('all')}
             className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
           >
-            全库顺序刷题 <ArrowRight className="w-3.5 h-3.5" />
+            常规题顺序练习 <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 

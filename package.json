@@ -1,7 +1,7 @@
 {
   "name": "tencent-fde-tccp-prep",
-  "version": "1.0.0",
-  "description": "腾讯云人工智能前沿部署工程师 (FDE / TCCP) 开源智能刷题与模拟考试系统 — 含 600 题开源题库（400全章核心+200后五章高阶强化）、10 套普尔文全真模拟卷与 Docker 一键部署",
+  "version": "1.4.0",
+  "description": "腾讯云人工智能前沿部署工程师 (FDE / TCCP) 开源智能刷题与模拟考试系统 — 含 615 题开源题库（415 道常规题含 15 道新版考点题，另有 200 道后五章高阶题）、10 套普尔文全真模拟卷与 Docker 一键部署",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -19,6 +19,8 @@
     "react"
   ],
   "scripts": {
+    "test": "node --test --test-concurrency=1",
+    "test:upgrades": "node scripts/check-upgrades.js",
     "install:all": "npm --prefix server install && npm --prefix client install",
     "seed": "node server/seed.js",
     "seed:reset": "node server/seed.js --reset",

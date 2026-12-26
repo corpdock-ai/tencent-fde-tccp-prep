@@ -53,11 +53,11 @@ export default function KnowledgeView({
 
   // Global search across all 10 chapters' notes & keyPoints
   const searchMatches = useMemo(() => {
-    const kw = search.trim().toLowerCase();
+    const kw = search.trim().toLowerCase().replaceAll('codebuddy', 'workbuddy code');
     if (!kw) return [];
     const results = [];
     for (const ch of items) {
-      const lines = (ch.notesMd || '').split('\n');
+      const lines = [...(ch.notesMd || '').split('\n'), ...ch.keyPoints.map(kp => kp.keyPoint)];
       const matchedLines = lines
         .filter((l) => l.toLowerCase().includes(kw))
         .slice(0, 4);
@@ -270,7 +270,7 @@ export default function KnowledgeView({
                           : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
-                      <FileText className="w-3.5 h-3.5" /> 官方教材原文
+                      <FileText className="w-3.5 h-3.5" /> 本地教材存档
                     </button>
                   )}
                 </div>
@@ -281,14 +281,14 @@ export default function KnowledgeView({
                 {viewMode === 'keypoints' ? (
                   <div className="space-y-3">
                     <p className="text-xs text-slate-500">
-                      点击任意考点标签，可直接跳转到「章节刷题」筛选该考点的对应真题与练习题：
+                      点击考点，直接练习对应的常规题或高阶题。
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {activeChapter.keyPoints.map((kp, i) => (
                         <button
                           key={i}
                           onClick={() =>
-                            onSearchPracticeByKeyPoint?.(String(activeChapter.id), kp.keyPoint)
+                            onSearchPracticeByKeyPoint?.(String(activeChapter.id), kp.keyPoint, kp.advanced)
                           }
                           className="group rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-left hover:border-blue-400 hover:bg-blue-50/50 transition cursor-pointer"
                         >
@@ -296,7 +296,7 @@ export default function KnowledgeView({
                             {kp.keyPoint}
                           </div>
                           {kp.section && (
-                            <div className="text-[11px] text-slate-400 mt-0.5">{kp.section}</div>
+                            <div className="text-[11px] text-slate-400 mt-0.5">{kp.advanced && '高阶 · '}{kp.section}</div>
                           )}
                         </button>
                       ))}
@@ -304,6 +304,9 @@ export default function KnowledgeView({
                   </div>
                 ) : (
                   <article className="md-prose max-w-none">
+                    {viewMode === 'full' && (
+                      <p className="text-sm text-amber-700">这是本地保留的旧版资料。新版考点请看速记笔记或打开官方课程。</p>
+                    )}
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {viewMode === 'notes'
                         ? activeChapter.notesMd

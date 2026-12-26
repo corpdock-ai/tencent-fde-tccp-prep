@@ -62,6 +62,7 @@ export default function MockExamView({
   const [reviewLayout, setReviewLayout] = useState('list'); // list | focus
   const [reviewFocusIdx, setReviewFocusIdx] = useState(0);
   const [history, setHistory] = useState([]);
+  const [examError, setExamError] = useState('');
   const [loading, setLoading] = useState(false);
 
   // Authentic Prometric / Surpass testing-center state
@@ -76,7 +77,7 @@ export default function MockExamView({
   const [showOverviewModal, setShowOverviewModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
 
-  const timerRef = useRef(null);
+  const startedAtRef = useRef(0);
   const tabRefs = useRef({});
   const autoSubmittedRef = useRef(false);
 
@@ -149,6 +150,7 @@ export default function MockExamView({
   }, []);
 
   const startCuratedPaper = async (paperId) => {
+    setExamError('');
     setLoading(true);
     try {
       const data = await api.getPaperDetail(paperId);
@@ -160,7 +162,8 @@ export default function MockExamView({
       setAnswers({});
       setFlagged({});
       setCurrentIdx(0);
-      setRemainingSec((data.paper.durationMinutes || 120) * 60);
+      startedAtRef.current = Date.now();
+      setRemainingSec(data.paper.durationMinutes * 60);
       setElapsedSec(0);
       setResult(null);
       setShowSubmitModal(false);
@@ -168,6 +171,8 @@ export default function MockExamView({
       setShowExitModal(false);
       autoSubmittedRef.current = false;
       setStage('running');
+    } catch (error) {
+      setExamError(error.message);
     } finally {
       setLoading(false);
     }
@@ -181,6 +186,7 @@ export default function MockExamView({
   }, [pendingPaperId]);
 
   const startRandomExam = async (mode) => {
+    setExamError('');
     setLoading(true);
     try {
       const data = await api.generateExam(mode);
@@ -192,7 +198,8 @@ export default function MockExamView({
       setAnswers({});
       setFlagged({});
       setCurrentIdx(0);
-      setRemainingSec((data.paper.durationMinutes || 120) * 60);
+      startedAtRef.current = Date.now();
+      setRemainingSec(data.paper.durationMinutes * 60);
       setElapsedSec(0);
       setResult(null);
       setShowSubmitModal(false);
@@ -200,22 +207,29 @@ export default function MockExamView({
       setShowExitModal(false);
       autoSubmittedRef.current = false;
       setStage('running');
+    } catch (error) {
+      setExamError(error.message);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (stage !== 'running') {
-      clearInterval(timerRef.current);
-      return;
-    }
-    timerRef.current = setInterval(() => {
-      setRemainingSec((s) => (s > 0 ? s - 1 : 0));
-      setElapsedSec((e) => e + 1);
-    }, 1000);
-    return () => clearInterval(timerRef.current);
-  }, [stage]);
+    if (stage !== 'running' || !activeExam) return;
+    // Background tabs can skip most interval callbacks. Derive both clocks from the start time.
+    const seconds = activeExam.paper.durationMinutes * 60;
+    const updateClock = () => {
+      const elapsed = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000));
+      setRemainingSec(Math.max(0, seconds - elapsed));
+      setElapsedSec(Math.min(seconds, elapsed));
+    };
+    const timer = setInterval(updateClock, 1000);
+    document.addEventListener('visibilitychange', updateClock);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', updateClock);
+    };
+  }, [stage, activeExam]);
 
   // Auto-submit when testing-center countdown reaches 00:00:00
   useEffect(() => {
@@ -241,6 +255,7 @@ export default function MockExamView({
     setShowSubmitModal(false);
     setShowOverviewModal(false);
     setShowExitModal(false);
+    setExamError('');
     setLoading(true);
     try {
       const payload = {
@@ -248,8 +263,6 @@ export default function MockExamView({
         paperId: activeExam.paper.id,
         title: activeExam.paper.title,
         durationSeconds: elapsedSec,
-        singlePoints: activeExam.paper.singlePoints || 1.5,
-        multiplePoints: activeExam.paper.multiplePoints || 2,
         answers: activeExam.questions.map((q) => ({
           questionId: q.id,
           userAnswer: toOriginalAnswer(q, answers[q.id] || []),
@@ -266,12 +279,15 @@ export default function MockExamView({
       setStage('result');
       loadHistory();
       onExamFinished?.();
+    } catch (error) {
+      window.alert(error.message);
     } finally {
       setLoading(false);
     }
   };
 
   const handleReviewHistory = async (sessionId, initialFilter = 'all') => {
+    setExamError('');
     setLoading(true);
     try {
       const data = await api.getExamDetail(sessionId);
@@ -361,17 +377,18 @@ export default function MockExamView({
   if (stage === 'lobby') {
     return (
       <div className="space-y-6">
+        {examError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{examError}</p>}
         {/* Prometric Mode Banner + Papers */}
         <div className="rounded-2xl bg-white p-6 border border-slate-200/80 shadow-xs space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-0.5 text-[11px] font-semibold text-blue-700 mb-2">
                 <Monitor className="w-3.5 h-3.5" />
-                1:1 复刻普尔文（Prometric / Surpass）线下机考界面
+                普尔文（Prometric / Surpass）风格机考练习
               </div>
               <h2 className="text-xl font-bold text-slate-900">{papers.length || 10} 套精品全真模拟卷</h2>
               <p className="text-xs text-slate-500 mt-1">
-                严格按腾讯云 TCCP 线下考点标准：60 题（单选 40 × 1.5 分 + 多选 20 × 2 分 = 100 分），70 分及格，限时 120 分钟；全屏考场沉浸作答，交卷永久保留成绩并支持试题/错题回顾
+                正式规格为 40 道单选（每题 1.5 分）和 20 道多选（每题 2 分），120 分钟，满分 100 分，70 分及格。多选漏选、错选均不得分。
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -412,6 +429,22 @@ export default function MockExamView({
                 15题极速自测（30分钟）
               </button>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">新版考点专项 · 2026 年 12 月</h3>
+              <p className="mt-1 text-xs leading-5 text-slate-600">
+                自编场景题，集中练习职责交接、产品选型、成员授权和成本计算。10 单选 × 6 分 + 5 多选 × 8 分，限时 30 分钟。
+              </p>
+            </div>
+            <button
+              onClick={() => startRandomExam('revision_202612')}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0052D9] px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition cursor-pointer"
+            >
+              开始新版专项（15题）
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -465,7 +498,7 @@ export default function MockExamView({
             <div>
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <History className="w-4 h-4 text-blue-600" />
-                历次模拟考试档案（本地 SQLite 永久保留）
+                历次模拟考试档案（本地 SQLite）
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 每次交卷均完整记录原卷每道题的作答与判分，支持随时进入全卷试题回顾或定向错题回顾
@@ -1024,7 +1057,7 @@ export default function MockExamView({
               </div>
               <p className="mt-2 text-xs text-white/90">
                 答对 {result.correctCount} / {result.totalQuestions} 题（错 {wrongCount} 题）· 用时{' '}
-                {formatClockHMS(result.durationSeconds)} · 成绩已永久保存至模考档案，错题已自动收录至错题本！
+                {formatClockHMS(result.durationSeconds)} · 成绩已保存至本地模考档案。
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1093,6 +1126,9 @@ export default function MockExamView({
 
         {/* Question Review Controls & Body */}
         <div className="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <p className="text-xs text-slate-500">
+            回顾时按题库原顺序显示选项，你的答案也已同步换算。字母可能与考场不同，请核对选项内容。
+          </p>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
@@ -1190,7 +1226,7 @@ export default function MockExamView({
                       </span>
                     )}
                     <span className="font-mono text-xs font-bold text-slate-700">
-                      第 {focusItem.originalIndex + 1} 题 · {focusItem.question.questionCode}
+                      第 {focusItem.originalIndex + 1} 题 · {focusItem.question.questionCode}{focusItem.previousVersion && ' · 历史题面（考点已更新）'}
                     </span>
                     <button
                       onClick={() => onOpenKnowledge?.(focusItem.question.chapterId)}
@@ -1299,7 +1335,7 @@ export default function MockExamView({
                         <XCircle className="w-4 h-4 text-rose-600" />
                       )}
                       <span className="font-mono text-xs font-bold text-slate-700">
-                        第 {d.originalIndex + 1} 题 · {d.question.questionCode}
+                        第 {d.originalIndex + 1} 题 · {d.question.questionCode}{d.previousVersion && ' · 历史题面（考点已更新）'}
                       </span>
                       <button
                         onClick={() => onOpenKnowledge?.(d.question.chapterId)}

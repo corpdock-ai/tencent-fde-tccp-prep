@@ -1,0 +1,287 @@
+[
+  {
+    "question_code": "REV-202612-01",
+    "chapter": 1,
+    "section": "1.3 Echo 与 Delta：两种能力侧",
+    "keyPoint": "判断权与实施权",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "客户提出把原定的只读查询改成自动退款。Delta 在测试环境已跑通接口，今天应怎样答复？",
+    "options": {
+      "A": "先按技术验证结果承诺交付，再由 Echo 补需求文档",
+      "B": "按原计划上线写入功能，后续只需补一次权限审批",
+      "C": "把验证结果交给 Echo，重新确认范围、风险和验收条件后再答复",
+      "D": "先让客户自行试用退款接口，用使用量判断是否纳入合同"
+    },
+    "answer": "C",
+    "explanation": "能调用接口只证明技术可行。退款改变授权、范围和业务承诺，Delta 应反馈验证结果，Echo 负责与客户确认新边界。"
+  },
+  {
+    "question_code": "REV-202612-02",
+    "chapter": 1,
+    "section": "1.3 Echo 与 Delta：两种能力侧",
+    "keyPoint": "Delta 可自主处理的变更",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "验收口径、合同范围和客户承诺均不变。一次联调出现超时，哪项可以由 Delta 在授权范围内自行决定？",
+    "options": {
+      "A": "在测试环境比较两种重试配置，记录耗时和失败样本",
+      "B": "把承诺的响应时间从 2 秒改到 5 秒",
+      "C": "取消超时场景验收，先按其余用例签字",
+      "D": "追加一个客户要求的渠道并确认交付日期"
+    },
+    "answer": "A",
+    "explanation": "可复现、可回退且不改验收条件的实现调整属于执行侧。改指标、减范围或承诺新日期都涉及判断侧。"
+  },
+  {
+    "question_code": "REV-202612-03",
+    "chapter": 1,
+    "section": "1.3 Echo 与 Delta：两种能力侧",
+    "keyPoint": "带教能力与交付成熟度",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "一支团队的系统已进入稳定运营阶段。以下哪条新增证据最能说明负责人也具备了带教能力？",
+    "options": {
+      "A": "负责人亲自完成同类部署的耗时又减少一天",
+      "B": "本月系统在线率达到合同约定",
+      "C": "负责人在客户现场独立判断了三个需求的优先级",
+      "D": "新人照着负责人整理的排障手册，能独立定位并修复同类项目的问题"
+    },
+    "answer": "D",
+    "explanation": "系统运行情况衡量交付物，独立判断衡量个人胜任程度。其他人能复现方法、独立完成交付，才直接说明经验可以传授。"
+  },
+  {
+    "question_code": "REV-202612-04",
+    "chapter": 2,
+    "section": "2.1 WorkBuddy：面向职场全职能角色的全场景 AI 工作台",
+    "keyPoint": "企业共享机器人与个人助理",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "公司希望员工在企业微信群内使用同一知识助手，管理员集中审计，任何个人电脑关机都不影响服务。沿用 WorkBuddy 企业体系时，首选哪条路径？",
+    "options": {
+      "A": "把群主的个人助理绑定到一台办公电脑",
+      "B": "用 WMA 托管企业智能体，通过 IM Bot 接入企业微信",
+      "C": "将专家分享链接发给所有员工，在个人电脑各自运行",
+      "D": "创建共享项目，依赖其中一位成员定时转发回答"
+    },
+    "answer": "B",
+    "explanation": "需求同时包含全员入口、独立于个人电脑的运行以及审计。WMA 负责托管与治理，IM Bot 提供群内入口。项目和专家分享本身不提供常驻机器人。"
+  },
+  {
+    "question_code": "REV-202612-05",
+    "chapter": 2,
+    "section": "2.2 WorkBuddy Code：开发者的 AI 编程助手",
+    "keyPoint": "轻量网页与仓库级重构",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "产品经理用 WorkBuddy 生成了一个活动页。第二阶段要修改现有仓库的多个模块、断点调试并补齐流水线测试。如何安排工具最合适？",
+    "options": {
+      "A": "两个阶段都用个人助理转发需求，依靠对话历史替代仓库上下文",
+      "B": "先建 ADP 客服应用，再用单工作流完成代码审查",
+      "C": "保留活动页作为需求样例，工程阶段用 WorkBuddy Code 在仓库中开发和验证",
+      "D": "将页面截图交给 Miora，让画布直接完成断点调试"
+    },
+    "answer": "C",
+    "explanation": "轻量页面可以在工作台验证。工程阶段需要代码上下文、调试和自动化测试，适合研发工具。能否生成网页本身不足以区分两者。"
+  },
+  {
+    "question_code": "REV-202612-06",
+    "chapter": 2,
+    "section": "2.3 ADP：企业 AI 应用开发平台",
+    "keyPoint": "ADP 固定流程与自主任务",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "仓库退货流程有固定分支、金额阈值和审批节点，要求事件触发后每次都能还原同一决策路径。在 ADP 中优先使用哪种模式？",
+    "options": {
+      "A": "标准模式，由知识助手自由解释退货政策",
+      "B": "Claw 模式，由智能体每次决定要经过哪些审批节点",
+      "C": "多智能体模式，由不同角色投票确定审批顺序",
+      "D": "单工作流模式，把条件、审批和异常分支显式编排"
+    },
+    "answer": "D",
+    "explanation": "流程已经定型，关键是每个分支都可验证。将规则编排进单工作流，比每次动态推断更符合这项约束。"
+  },
+  {
+    "question_code": "REV-202612-07",
+    "chapter": 2,
+    "section": "2.3 ADP：企业 AI 应用开发平台",
+    "keyPoint": "Agent Portal 与 Agent Harness",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "三条业务线已经在 ADP 建好智能体。员工要一个统一使用入口，运维则要云端运行、失败续跑和跟踪调用链。两项需求分别由什么承接？",
+    "options": {
+      "A": "Agent Portal 和 Agent Harness",
+      "B": "Agent Harness 和 Agent Portal",
+      "C": "单工作流和知识库",
+      "D": "模型网关和提示词模板"
+    },
+    "answer": "A",
+    "explanation": "Portal 让员工找到并使用多个智能体。Harness 提供托管运行环境，支持追踪执行和断点续跑。题目问的是入口与运行环境的分工。"
+  },
+  {
+    "question_code": "REV-202612-08",
+    "chapter": 2,
+    "section": "2.5 Ardot：AI 设计智能体协作平台",
+    "keyPoint": "Ardot 的两条交付路径",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "市场人员只想当天给同事演示一个可点击的页面，没有现成代码仓库。已经在 WorkBuddy 的设计创意画布上完成排版。最短的下一步是什么？",
+    "options": {
+      "A": "先建团队库并接入专业研发流水线，再开始验证页面",
+      "B": "在画布选择生成应用，检查页面和交互后演示",
+      "C": "先把画布迁回 Figma，再导出为视频",
+      "D": "将页面发布到 ADP，配置知识检索后再生成代码"
+    },
+    "answer": "B",
+    "explanation": "早期验证可直接从画布生成应用。已有前端仓库、组件规范和测试要求时，才更有理由通过 MCP 对接研发工具。"
+  },
+  {
+    "question_code": "REV-202612-09",
+    "chapter": 8,
+    "section": "8.4 成本曲线与沉淀价值",
+    "keyPoint": "单笔投入与累计投入",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "某团队首单投入 3×，随后四单依次投入 0.7×、0.5×、0.4×、0.3×。不计其他费用，第五单交付后累计投入和第五单新增投入分别是多少？",
+    "options": {
+      "A": "3.3× 和 0.3×",
+      "B": "4.9× 和 0.98×",
+      "C": "4.9× 和 0.3×",
+      "D": "5× 和 1×"
+    },
+    "answer": "C",
+    "explanation": "累计要相加五笔成本，合计 4.9×。第五单只增加 0.3×。0.98× 是五笔的平均数。"
+  },
+  {
+    "question_code": "REV-202612-10",
+    "chapter": 8,
+    "section": "8.4 成本曲线与沉淀价值",
+    "keyPoint": "边际节省与累计回本",
+    "type": "single",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 2,
+    "question": "做第二单时，项目制每单成本均为 1×，复用团队先投入 3×、第二单只花 0.7×。此刻哪项判断成立？",
+    "options": {
+      "A": "复用团队累计成本比项目制少 0.3×",
+      "B": "第二单节省 0.3×，但两单合计仍比项目制多 1.7×",
+      "C": "第二单成本降低，说明累计成本已相等",
+      "D": "累计仍较高，说明第二单完全没有复用收益"
+    },
+    "answer": "B",
+    "explanation": "第二单单看节省 1−0.7＝0.3×，两单累计却是 3.7× 对 2×。新增投入先下降，累计回本还需要更多复用。"
+  },
+  {
+    "question_code": "REV-202612-11",
+    "chapter": 1,
+    "section": "1.3 Echo 与 Delta：两种能力侧",
+    "keyPoint": "双向交接与 Gate 终审",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 3,
+    "question": "一个试点项目进入评审。哪些做法有助于避免 Echo 和 Delta 交接失效？",
+    "options": {
+      "A": "Echo 交付需求拆解、选型理由和可验证的验收标准",
+      "B": "Delta 只展示通过的样本，把失败案例留在开发机上",
+      "C": "Delta 回传试运行结果、失败样本和不可行的假设",
+      "D": "一人兼任两个角色时，仍在关键节点切回判断视角复核产出"
+    },
+    "answer": "A,C,D",
+    "explanation": "判断侧交付可以执行的标准，执行侧回传可行性证据。失败样本会影响后续决策，一人兼任同样需要停下来核对最初的目标。"
+  },
+  {
+    "question_code": "REV-202612-12",
+    "chapter": 5,
+    "section": "5.3 成员管理",
+    "keyPoint": "试点成员开通与资料授权",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 3,
+    "question": "一家企业先选 12 人试用 WorkBuddy，尚未接入统一身份。采购负责下单，业务主管负责试点。怎样让成员入组并验证资料权限？",
+    "options": {
+      "A": "把采购的超级管理员账号交给所有试用成员，共用该身份测试资料",
+      "B": "先核对超级管理员归属，再由获授权的管理员发邀请链接，审核申请并授权插件",
+      "C": "分别用有权限和无权限的成员测试文档访问，核实外部知识源的授权边界",
+      "D": "邀请加入企业后，默认授予全部项目文件和外部知识库的读取权限"
+    },
+    "answer": "B,C",
+    "explanation": "小规模试点可用邀请链接完成申请、审核和插件授权。加入组织只解决成员身份，项目内资料按成员权限检查，外部知识还要验证源系统权限。采购与管理员分属两人时要先确认谁能执行后台操作。"
+  },
+  {
+    "question_code": "REV-202612-13",
+    "chapter": 2,
+    "section": "2.2 WorkBuddy Code：开发者的 AI 编程助手",
+    "keyPoint": "WorkBuddy Code 多入口协作",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 3,
+    "question": "研发团队同时使用插件、独立 IDE 与 CLI。哪些安排和新版课程介绍的使用方式一致？",
+    "options": {
+      "A": "保留现有 JetBrains 编辑器，用插件辅助编码",
+      "B": "在独立 IDE 的工作台按工作区并行推进任务、检查结果",
+      "C": "把 CLI 作为企业员工的通用知识问答门户",
+      "D": "在受控的命令行环境中使用 CLI 执行批处理任务"
+    },
+    "answer": "A,B,D",
+    "explanation": "插件融入现有编辑器，独立 IDE 支持多任务管理，CLI 适合终端和自动化。通用办公问答应按员工实际使用渠道设计。"
+  },
+  {
+    "question_code": "REV-202612-14",
+    "chapter": 2,
+    "section": "2.3 ADP：企业 AI 应用开发平台",
+    "keyPoint": "Claw 与多智能体协作选型",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 3,
+    "question": "客户希望用 ADP 同时支持长时间资料整理和多岗位风险评审。哪些方案值得采用？",
+    "options": {
+      "A": "为长任务准备独立云端空间，在 Claw 模式中限定工具与权限",
+      "B": "既然支持自然语言搭建，就把所有已有工作流迁移到 Claw",
+      "C": "将多岗位评审拆给不同智能体，并在固定流程节点调用",
+      "D": "让 Agent Portal 代替运行环境处理所有断点续跑"
+    },
+    "answer": "A,C",
+    "explanation": "长时任务关注持续执行和权限边界。多角色评审可以与工作流组合。各模式并存，统一入口与运行环境也各有职责。"
+  },
+  {
+    "question_code": "REV-202612-15",
+    "chapter": 8,
+    "section": "8.4 成本曲线与沉淀价值",
+    "keyPoint": "十单累计成本的解释",
+    "type": "multiple",
+    "style": "scenario",
+    "source": "revision_202612",
+    "difficulty": 3,
+    "question": "按课程的成本估算示例，负责人要向管理层说明十个同类项目的经济性。哪些说法严谨？",
+    "options": {
+      "A": "首单投入 3× 意味着在常规交付之外又额外投入 3×",
+      "B": "项目制十单累计约 12～14×，已计入换人、沟通和返工等影响",
+      "C": "有效复用十单累计约 6×，具体差距仍需用本团队数据验证",
+      "D": "第五单后单笔约 0.2×，所以此后累计成本保持不变"
+    },
+    "answer": "B,C",
+    "explanation": "首单总额 3× 中有 2× 是额外投入。五单累计 4.9×，再加五笔约 0.2× 得 5.9×，约为 6×。累计仍在增加，只是增速变慢。"
+  }
+]

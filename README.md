@@ -3,20 +3,20 @@
 # 🎓 腾讯云 FDE (TCCP) 认证开源刷题与模拟考试系统
 
 **专为「腾讯云人工智能前沿部署工程师（FDE · TCCP 认证）」打造的开源备考平台**  
-**600 道开源题库（400 全章核心 + 200 后五章强化）· 10 套普尔文全真模拟卷 · Docker 一键部署**
+**615 道开源练习题 · 10 套模拟卷 · 15 题新版专项 · Docker 一键部署**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
-[![Questions: 600 Open](https://img.shields.io/badge/Open%20Question%20Bank-600%20题全开源-0052D9?style=flat-square)](#-公开题库结构全量开源)
+[![Questions: 615 Open](https://img.shields.io/badge/Open%20Question%20Bank-615%20题全开源-0052D9?style=flat-square)](#-公开题库结构全量开源)
 [![Verified Pass](https://img.shields.io/badge/实战验证-作者一周刷题已通过-10B981?style=flat-square)](#-作者亲测一周刷题学习已通过考试)
 [![Docker Ready](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?style=flat-square&logo=docker&logoColor=white)](#-docker-一键部署推荐)
 [![Node.js 22](https://img.shields.io/badge/Node.js-22%20Native%20SQLite-339933?style=flat-square&logo=node.js&logoColor=white)](#-技术栈与架构亮点)
 [![Tencent Cloud FDE](https://img.shields.io/badge/认证方向-腾讯云%20FDE%20(TCCP)-00A4FF?style=flat-square)](#-官方考纲与-10-章配比)
 
-<br />
-
-<img src="docs/screenshots/01-dashboard-light.png" alt="腾讯云 FDE TCCP 刷题系统学习总览" width="100%" />
-
 </div>
+
+> **v1.4.0 · 2026-12-26** 已按腾讯云[在线课程](https://cloud.tencent.com/edu/learning/course-4767-84813-84825)更新 WorkBuddy Code（原 CodeBuddy）、Echo / Delta 交接、ADP 应用模式和复用成本。首页点「练新版考点」可以直接刷 15 道新题。
+>
+> [课程与题型对照](./docs/course-update-2026-12.md) · [旧版升级方法](./docs/course-update-2026-12.md#老用户升级与验证) · [下载 v1.4.0](https://github.com/corpdock-ai/tencent-fde-tccp-prep/releases/tag/v1.4.0)
 
 ---
 
@@ -47,29 +47,22 @@
 - 官方课程内容涵盖 **10 大知识模块**（FDE 方法论、腾讯云 AI 产品矩阵、Prompt/Harness/MCP 工程、WorkBuddy & WMA 企业实战、进场挖需求、PEV 交付验收、组织资产沉淀、12 周养成与安全护栏），知识点细且多选题陷阱密集；
 - 正式线下机考规格为 **60 题（40 单选 × 1.5 分 + 20 多选 × 2 分 = 100 分，70 分及格，限时 120 分钟，多选错选/漏选均不得分）**，只看文字教材很难自检真实掌握程度。
 
-因此，我们把这套完整自研的 **Web 刷题与模拟考试系统 + 全部 600 道题库 JSON（400 全章核心 + 200 后五章高阶强化）+ 10 套官方比例全真模拟卷 + 10 章高频考点速记笔记** 以最宽松的 **MIT 开源协议** 全部免费公开，**Docker 一条命令 10 秒跑起，开箱即刷！**
+本项目开放全部题库 JSON、10 章复习笔记和刷题系统源码。可以先练 15 道新版考点，再按章节补弱，最后做一套 120 分钟的模拟卷。
 
----
+## ✨ 怎么练
 
-## ✨ 核心特色与差异化亮点
-
-| 核心亮点 | 具体能力说明 |
-| :--- | :--- |
-| **📚 600 题库全量开源（重点强化后 5 章）** | **400 道全章核心考纲题**（15 官方模拟样题整理 + 200 核心基础 + 185 场景扩充）+ **200 道后 5 章（CH06–CH10）高阶实战强化题**（直击真实考场拉分重灾区），全部以可读 JSON 公开在仓库中。 |
-| **🔀 选项随机洗牌 + 解析智能同步** | 刷题与模拟考默认开启 **选项乱序**，每次加载自动随机互换 `A/B/C/D` 内容顺序，判分自动映射回原答案，且**解析中的选项字母会自动同步匹配当前乱序顺序**（保护 `B 端`、`路线 A/B`、`CI/CD` 等非选项词零误伤），彻底告别“背字母”与“看解析脑内换算”。 |
-| **🖥️ 1:1 普尔文（Prometric）考场还原** | 针对腾讯云认证线下普尔文（Surpass）机考考点 1:1 还原考场界面：深炭灰+普尔文蓝双层顶栏、`HH:MM:SS` 倒计时、进度条、砖红「完成考试」按钮、左侧折角/尖角/标旗题号条、`<单选题>/<多选题>` 题干、金黄选中高亮框，以及底部右下角标志性 **蓝色小旗子标旗 + 「返回」+「下一题」**，提前适应真实考场氛围！ |
-| **📝 10 套全真卷 + 后 5 章高阶专项考** | **10 套精品模拟卷（`PAPER-01` ~ `PAPER-10`）** 均按官方 10 章考纲配比抽取（40 单选 × 1.5 分 + 20 多选 × 2 分 = 100 分，120 分钟），额外提供 **「后 5 章高阶专项考（60 题）」**；本地 SQLite **永久保留历次成绩与逐题作答**，随时进入全卷试题/定向错题回顾。 |
-| **🧠 智能记忆错题本（1～10 次自由配置）** | 刷题或模拟考答错自动收录；支持在 **首页、刷题页、错题本三处随时自定义「连续答对 1～10 次自动移出」**（不固定死 2 次，调低时已达标错题即刻自动清出），按章节定向攻坚。 |
-| **🔗 学练双向闭环溯源** | 每道题均标注所属章节、小节与核心考点，点击可直达「章节知识点」速记；在知识点页点击任意考点标签，也可一键筛出该考点的全部练习题。 |
-| **⚡ 零外部依赖 · 一键部署** | 基于 **Node.js 22 原生 `node:sqlite`** + React 18 + Tailwind CSS v4，无需安装 MySQL/Redis；首次启动自动灌入 600 题库、10 套模拟卷与 10 章笔记，个人进度持久化在单一 SQLite 文件中。 |
-| **🌗 极致刷题体验** | 支持 **浅色 / 夜间模式** 一键切换、**全键盘快捷键**（`A-D` 选答、`←/→` 切题、`Enter` 下一题）、在线题库管理与 **JSON 批量导入/新增题目**。 |
-
----
+- **新版专项**包括 15 道自编题，覆盖职责交接、产品选型、成员授权、复用成本。首页逐题练习有解析，模拟考试中也可以限时 30 分钟完成。
+- **章节练习**有 415 道常规题，涵盖考纲 61 个核心小节。另有 200 道第 6～10 章高阶题。题目支持乱序选项、解析同步、按知识点跳转和官方小节链接。
+- **整卷模考**提供 10 套固定卷和随机标准卷，单套 40 单选、20 多选。固定卷合计覆盖 415 道常规题。后五章另有 60 题高阶专项。
+- **错题复习**支持设置连续答对 1～10 次后自动移出，模考档案可按整卷或错题回看。支持自编题与 JSON 批量导入。
+- **本地运行**使用 Node.js 22、React 和 SQLite，支持浅色、夜间模式与键盘答题。
 
 ## 📸 功能界面实拍
 
+以下为历史版本截图，题量、产品名称和部分按钮以当前页面为准。
+
 ### 1. 学习总览（浅色 & 夜间双模式）
-一目了然掌握官方考试规格、800 题库刷新进度、综合正确率、待攻克错题数以及 10 大章节掌握分布。
+一目了然掌握官方考试规格、题库练习进度、综合正确率、待攻克错题数以及 10 大章节掌握分布。
 
 <table>
   <tr>
@@ -101,8 +94,8 @@
   </tr>
 </table>
 
-### 4. 1:1 普尔文（Prometric / Surpass）真实考场界面 & 历次试题/错题回顾
-完全复刻腾讯云认证线下普尔文机考氛围，交卷后本地 SQLite 永久保留每次考试档案，支持随时进行全卷试题回顾与定向错题回顾。
+### 4. 普尔文风格模拟考与历次错题回顾
+模拟考支持倒计时、标旗和题号跳转。交卷后成绩保存在本地，可按整卷或错题回顾。
 
 <img src="docs/screenshots/07-mock-exam-live.png" alt="1:1 复刻普尔文 Prometric Surpass 真实考场界面" width="100%" />
 
@@ -127,7 +120,7 @@
   </tr>
   <tr>
     <td align="center"><b>智能错题本</b> · 自定义连对移出阈值 + 分章攻坚</td>
-    <td align="center"><b>题库管理</b> · 800 题可视化检索 + 批量 JSON 导入</td>
+    <td align="center"><b>题库管理</b> · 按来源和考点检索 + 批量 JSON 导入</td>
   </tr>
 </table>
 
@@ -135,7 +128,9 @@
 
 ## 🚀 Docker 一键部署（推荐）
 
-> 容器首次启动时会自动检测持久化目录，若数据库为空将 **自动导入全部 600 道题库（400 全章核心 + 200 后五章高阶强化）、10 章速记笔记与 10 套全真模拟卷**，无需任何手动建表或配置。个人刷题进度、错题本和模拟考记录自动保存在 Docker Volume（`/app/data/fde_exam.db`）中，升级镜像不丢记录！
+> **首次启动**自动导入 615 道题、10 章笔记和 10 套模拟卷。进度、错题和模考记录存放在卷内的 `/app/data/fde_exam.db`。
+>
+> **老用户**请先备份原数据目录，使用原挂载升级，启动时自动更新。请勿使用 `seed:reset` 或删除卷。[查看升级与回滚说明](./docs/course-update-2026-12.md#老用户升级与验证)
 
 ### 方式一：单条命令极速启动（无需克隆源码）
 
@@ -168,7 +163,7 @@ PORT=8080 docker compose up -d
 
 ### 方式三：本地 Node.js 直接运行（无需 Docker）
 
-要求 **Node.js >= 22.5**（使用原生内置 `node:sqlite`，零 C++ 编译依赖）：
+推荐使用 **Node.js 22.23.1**（使用原生内置 `node:sqlite`，零 C++ 编译依赖）：
 
 ```bash
 git clone https://github.com/corpdock-ai/tencent-fde-tccp-prep.git
@@ -180,7 +175,7 @@ npm run install:all
 # 2. 构建前端静态资源
 npm run build:client
 
-# 3. 启动服务（首次运行自动初始化 600 题库与 10 套模拟卷到 data/fde_exam.db）
+# 3. 启动服务（首次运行自动初始化 615 道题与 10 套模拟卷到 data/fde_exam.db）
 npm start
 ```
 
@@ -192,11 +187,12 @@ npm start
 
 ## 📂 公开题库结构（全量开源）
 
-本项目将全部 **600 道题库 JSON** 与 **整理版复习文档** 完整开源，你可以直接用于本系统刷题，也欢迎二次加工为 Anki 闪卡、小程序题库或提交 PR 一起共建！
+本项目将全部 **615 道题的 JSON 文件** 与 **整理版复习文档** 完整开源，你可以直接用于本系统刷题，也欢迎二次加工为 Anki 闪卡、小程序题库或提交 PR 一起共建！
 
 | 文件路径 | 题量 / 内容 | 定位说明 |
 | :--- | :--- | :--- |
-| [`data/official_mock_15.json`](./data/official_mock_15.json) | 15 题 | 官方模拟考试高频样题整理与深度解析 |
+| [`data/official_mock_15.json`](./data/official_mock_15.json) | 15 题 | 历史模拟样题整理 |
+| [`data/revision_202612.json`](./data/revision_202612.json) | 15 题 | 2026 年 12 月自编专项 |
 | [`question_bank_200.json`](./question_bank_200.json) | 200 题 | 覆盖第 1～10 章核心概念与高频考点的基础题库 |
 | [`data/expanded_ch01_02.json`](./data/expanded_ch01_02.json) ~ [`expanded_ch09_10.json`](./data/expanded_ch09_10.json) | 185 题 | 5 份分章扩充题库，补齐多选清单与产品边界辨析 |
 | [`data/advanced_ch06_10.json`](./data/advanced_ch06_10.json) | 200 题 | **后 5 章（CH06–CH10）高阶实战强化题库**（每章 40 题，直击真考拉分重点） |
@@ -233,21 +229,21 @@ npm start
 
 ## 🎯 官方考纲与 10 章配比
 
-本项目题库与 10 套模拟卷严格按腾讯云 FDE (TCCP) 理论考纲第 01–10 章权重编排（第 11–12 章为延伸案例与 FAQ，不纳入核心命题配比）：
+[认证详情](https://cloud.tencent.com/edu/training/cert/detail?type=CID)列出前 10 章的分值权重。10 套固定卷和随机标准卷按此分值编排。练习库对新版考点和后五章另做强化，因此题量占比与考试权重不同。第 11、12 章为案例和 FAQ。
 
 | 章节 | 知识模块 | 官方考纲权重 | 本库题量（单选 / 多选） | 官方课程链接 |
 | :--- | :--- | :---: | :---: | :--- |
-| **CH01** | 概览与方法论 | 11.5% | 46 题（31 / 15） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84813-84825) |
-| **CH02** | 腾讯云 AI 体系矩阵 | 8.5% | 34 题（22 / 12） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84814-84830) |
+| **CH01** | 概览与方法论 | 11.5% | 50 题（34 / 16） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84813-84825) |
+| **CH02** | 腾讯云 AI 体系矩阵 | 8.5% | 41 题（27 / 14） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84814-84830) |
 | **CH03** | 人工智能工程 | 10.0% | 40 题（27 / 13） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84815-84836) |
 | **CH04** | WorkBuddy 上手实操 | 10.0% | 40 题（27 / 13） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84816-84841) |
-| **CH05** | 企业后台与 WMA 配置实战 | 10.0% | 40 题（27 / 13） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84817-84847) |
+| **CH05** | 企业后台与 WMA 配置实战 | 10.0% | 41 题（27 / 14） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84817-84847) |
 | **CH06** | 进场-挖真需求（★重点强化） | 10.0% | 80 题（53 / 27，含 40 高阶） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84818-84854) |
 | **CH07** | 交付-做成且验得动（★重点强化） | 10.0% | 80 题（53 / 27，含 40 高阶） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84819-84860) |
-| **CH08** | 沉淀-把经验变成组织资产（★重点强化） | 10.5% | 82 题（54 / 28，含 40 高阶） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84820-84865) |
+| **CH08** | 沉淀-把经验变成组织资产（★重点强化） | 10.5% | 85 题（56 / 29，含 40 高阶） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84820-84865) |
 | **CH09** | FDE 养成计划（★重点强化） | 10.0% | 80 题（53 / 27，含 40 高阶） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84821-84872) |
 | **CH10** | 安全治理与护栏（★重点强化） | 9.5% | 78 题（51 / 27，含 40 高阶） | [前往学习 ↗](https://cloud.tencent.com/edu/learning/course-4767-84822-84877) |
-| **合计** | **全 10 章考纲 100% 覆盖（后 5 章翻倍强化）** | **100%** | **600 题（398 单 / 202 多）** | — |
+| **合计** | **10 章 61 个核心小节** | **100%** | **615 题（408 单 / 207 多）** | — |
 
 ---
 
@@ -260,6 +256,14 @@ npm start
 ---
 
 ## 📝 更新日志（Changelog）
+
+### v1.4.0（2026-12-26）— WorkBuddy Code 与新版考点专项
+
+- **题库**增至 615 道。对上一版 76 道题做了修订，另加 15 道新版自编题。旧名称 CodeBuddy 也可以搜到 WorkBuddy Code。
+- **知识点**更新 Echo / Delta 交接、WorkBuddy 项目协作、ADP 四种模式、Miora 和 Ardot、复用成本估算。每个核心小节均有单选与多选练习。
+- **组卷**修正第 8、10 章分值，分别为 10.5、9.5 分。短卷统一为 10 单、5 多、30 分钟，按本地规则换算至 100 分。
+- **升级**自动识别原装题目，保留手改题、个人进度和模考历史。详见[课程和题库对照](./docs/course-update-2026-12.md)。
+
 
 ### v1.3.0（2026-12-16）— 实战通过证明 · 普尔文蓝旗/返回校准 · 后 5 章 200 题强化
 
@@ -304,7 +308,7 @@ npm start
 
 - **[CorpDock（企坞）](https://github.com/corpdock-ai/corpdock)** — 开源企业级 AI Agent 办公工作台（`Go 1.26` · `React 19` · `pgvector` · 断网容器沙箱 · 飞书/钉钉/企业微信三端融合）
 - **[DockBridge（坞桥）](https://github.com/corpdock-ai/dockbridge)** — 100% 开源零 Hook 企业微信自托管无障碍 IM 网关（原生 `Kotlin` · `Go` WebSocket Hub · 多模态 Agent 桥接）
-- **[tencent-fde-tccp-prep](https://github.com/corpdock-ai/tencent-fde-tccp-prep)** — 腾讯云人工智能前沿部署工程师（FDE / TCCP）开源刷题与模拟考试系统（800 题全开源 · Docker 一键部署）
+- **[tencent-fde-tccp-prep](https://github.com/corpdock-ai/tencent-fde-tccp-prep)** — 腾讯云人工智能前沿部署工程师（FDE / TCCP）开源刷题与模拟考试系统（615 题全开源 · Docker 一键部署）
 
 ---
 

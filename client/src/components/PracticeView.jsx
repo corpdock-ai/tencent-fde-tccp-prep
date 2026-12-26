@@ -24,7 +24,8 @@ import {
 } from '../utils/shuffleOptions';
 
 const SOURCE_LABELS = {
-  official_mock: { text: '官方模拟真题', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+  revision_202612: { text: '新版考点 · 自编', cls: 'bg-teal-50 text-teal-700 border-teal-200' },
+  official_mock: { text: '模拟样题整理', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
   expanded_v2: { text: '精品扩充题', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
   curated_v1: { text: '核心原题库', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
   advanced_v1: { text: '后5章高阶题', cls: 'bg-purple-100 text-purple-700 border-purple-200' },
@@ -72,7 +73,7 @@ export default function PracticeView({
       const params = {
         chapter: filters.chapter,
         type: filters.type === 'all' ? '' : filters.type,
-        tier: isAdvanced ? 'advanced' : 'standard',
+        tier: isAdvanced ? 'advanced' : filters.status === 'wrong' ? '' : 'standard',
         source: isAdvanced ? '' : filters.source,
         difficulty: isAdvanced && filters.difficulty !== 'all' ? filters.difficulty : '',
         search: filters.search,
@@ -253,6 +254,10 @@ export default function PracticeView({
     onProgressUpdated?.();
   };
 
+  const chapterCount = (chapter) => {
+    if (filters.status === 'wrong' && !isAdvanced) return chapter.wrongCount;
+    return isAdvanced ? chapter.advancedQuestions : chapter.standardQuestions;
+  };
   const visibleChapters = isAdvanced
     ? chapters.filter((c) => Number(c.id) >= 6)
     : chapters;
@@ -280,12 +285,10 @@ export default function PracticeView({
             className="max-w-[205px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
           >
             <option value="all">
-              {isAdvanced ? '全部后 5 章高阶强化 (200题)' : '全部 10 个考试章节 (400题)'}
+              {isAdvanced ? '全部后 5 章高阶强化' : '全部 10 个考试章节'} ({visibleChapters.reduce((sum, ch) => sum + chapterCount(ch), 0)}题)
             </option>
             {visibleChapters.map((c) => {
-              const cnt = isAdvanced
-                ? c.advancedQuestions ?? 40
-                : c.standardQuestions ?? c.totalQuestions;
+              const cnt = chapterCount(c);
               return (
                 <option key={c.id} value={String(c.id)}>
                   {c.code} {c.title} ({cnt}题)
@@ -321,7 +324,8 @@ export default function PracticeView({
               className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
             >
               <option value="all">全部来源</option>
-              <option value="official_mock">官方模拟真题 (15题)</option>
+              <option value="revision_202612">新版考点专项 (15题)</option>
+              <option value="official_mock">模拟样题整理 (15题)</option>
               <option value="expanded_v2">精品扩充题 (185题)</option>
               <option value="curated_v1">核心原题库 (200题)</option>
               <option value="custom">自定义新增题</option>
@@ -528,7 +532,7 @@ export default function PracticeView({
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-slate-400 hover:text-blue-600 ml-auto"
                 >
-                  官方章节 <ExternalLink className="w-3 h-3" />
+                  官方课程 <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </div>

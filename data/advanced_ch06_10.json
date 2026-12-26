@@ -1807,13 +1807,13 @@
   {
     "question_code": "ADV-CH08-016",
     "chapter": 8,
-    "section": "8.4 成本曲线与冷启动铁律",
+    "section": "8.4 成本曲线",
     "keyPoint": "成本曲线识别「假沉淀」预警信号",
     "type": "single",
     "style": "advanced_case",
     "source": "advanced_v1",
     "difficulty": 4,
-    "question": "某 AI 解决方案团队推行本体化沉淀战略：首个行业标杆项目投入了 3× 基准成本（含 2× 抽象沉淀投入），管理层预期随着复用提升，累计成本曲线能收敛在 4–4.5× 左右。但做到第 4 个同类客户时，复盘发现累计成本已飙升至 6.8×，且每次交付仍需大量重写核心逻辑。这发出了什么明确预警？",
+    "question": "某团队首单投入 3× 基准成本，其中 2× 用来提炼可复用资产。到第 4 个同类客户时，累计已达 6.8×，每次仍需大量重写核心逻辑。此时最值得警惕的是什么？",
     "options": {
       "A": "说明本体化沉淀在 AI 时代已经彻底失效，应当立刻全面退回纯人力外包模式",
       "B": "说明前期投入还是太少，第一单应该投入 10× 成本才能看到边际成本下降",
@@ -1821,12 +1821,12 @@
       "D": "触发了「假沉淀」预警：前期 3× 投入买的是后续边际成本递减的斜率，第 4 单仍在 6× 以上说明沉淀出的资产无法真正复用，实质仍是项目制"
     },
     "answer": "D",
-    "explanation": "本体化沉淀的商业本质是用第一单的额外投入（3×）换取第二、三、四单边际成本大幅递减的平缓斜率（最终 4–4.5×，远低于项目制的 8–9×）。如果做到第 4 单累计成本仍在 6× 以上，说明所谓「沉淀」大概率只是写了没人看的文档或写死了特化逻辑的假资产，必须立刻审计资产复用率并重构沉淀方式。"
+    "explanation": "首单的额外投入为 2×。如果后续仍反复重写，到第四单累计超过示例中的 6× 预警线，应检查资产实际复用率与重复劳动。课程中有效复用的对照是十单累计约 6×。"
   },
   {
     "question_code": "ADV-CH08-017",
     "chapter": 8,
-    "section": "8.4 成本曲线与冷启动铁律",
+    "section": "8.4 成本曲线",
     "keyPoint": "成本曲线商业判断：一次性场景不做重沉淀",
     "type": "single",
     "style": "advanced_case",
@@ -1840,12 +1840,12 @@
       "D": "先按项目制做完，结项后再强行安排全组脱产一个月把临时动线抽象成通用 Skill"
     },
     "answer": "A",
-    "explanation": "沉淀的商业价值不在第一个项目兑现，而是在第二个、第三个同类项目开始兑现。判断是否要做本体化沉淀的商业标尺非常简单：「同类场景会不会出现第二次、第三次？」只做一次的场景，项目制（1×）明显比本体化（3×）更划算；做三次以上，本体化才稳赢。"
+    "explanation": "一次性项目没有后续复用机会，应控制抽象投入。相似需求预计会再次出现时，才值得算一算后续能节省多少成本，再决定沉淀深度。"
   },
   {
     "question_code": "ADV-CH08-018",
     "chapter": 8,
-    "section": "8.4 成本曲线与冷启动铁律",
+    "section": "8.4 成本曲线",
     "keyPoint": "首单沉淀成本的组织核算与绩效激励",
     "type": "single",
     "style": "advanced_case",
@@ -1864,7 +1864,7 @@
   {
     "question_code": "ADV-CH08-019",
     "chapter": 8,
-    "section": "8.4 成本曲线与冷启动铁律",
+    "section": "8.5 冷启动与定价",
     "keyPoint": "定价陷阱：按人天定价对效率提升的负激励",
     "type": "single",
     "style": "advanced_case",
@@ -1883,7 +1883,7 @@
   {
     "question_code": "ADV-CH08-020",
     "chapter": 8,
-    "section": "8.4 成本曲线与冷启动铁律",
+    "section": "8.5 冷启动与定价",
     "keyPoint": "冷启动挑选共建客户的三条硬标准",
     "type": "single",
     "style": "advanced_case",
@@ -1902,7 +1902,7 @@
   {
     "question_code": "ADV-CH08-021",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.6 信任四问与激励",
     "keyPoint": "信任四问之「收益」：收益必须早于索取",
     "type": "single",
     "style": "advanced_case",
@@ -1921,7 +1921,7 @@
   {
     "question_code": "ADV-CH08-022",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.6 信任四问与激励",
     "keyPoint": "信任四问之「安全感」：从被替代恐惧到人机协同升级",
     "type": "single",
     "style": "advanced_case",
@@ -1940,7 +1940,7 @@
   {
     "question_code": "ADV-CH08-023",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.6 信任四问与激励",
     "keyPoint": "调用积分机制防刷量：与复用有效性挂钩",
     "type": "single",
     "style": "advanced_case",
@@ -1959,7 +1959,7 @@
   {
     "question_code": "ADV-CH08-024",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.6 信任四问与激励",
     "keyPoint": "轻量评审制 vs 重型审批枷锁",
     "type": "single",
     "style": "advanced_case",
@@ -1978,7 +1978,7 @@
   {
     "question_code": "ADV-CH08-025",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.7 沉淀载体与维护",
     "keyPoint": "沉淀载体三件套职责边界与可隔离性",
     "type": "single",
     "style": "advanced_case",
@@ -1997,7 +1997,7 @@
   {
     "question_code": "ADV-CH08-026",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.7 沉淀载体与维护",
     "keyPoint": "知识库防腐化（Anti-decay）与生命周期维护",
     "type": "single",
     "style": "advanced_case",
@@ -2073,7 +2073,7 @@
   {
     "question_code": "ADV-CH08-030",
     "chapter": 8,
-    "section": "8.4 成本曲线与冷启动铁律",
+    "section": "8.4 成本曲线",
     "keyPoint": "本体化沉淀与项目制的成本曲线商业规律",
     "type": "multiple",
     "style": "advanced_case",
@@ -2083,16 +2083,16 @@
     "options": {
       "A": "本体化沉淀在第一个项目上就能立刻体现成本优势，总投入显著低于传统项目制",
       "B": "无论未来同类场景是否会再次出现，所有项目都应当无条件投入 3× 成本做深度本体化抽象",
-      "C": "沉淀的商业价值从第二个同类项目开始兑现；只做一次选项目制更便宜，做三次以上本体化稳赢",
+      "C": "复用收益从第二个同类项目开始显现，累计成本何时反超取决于复用效果与对照组成本",
       "D": "如果前期投入 3× 做沉淀，但做到第四单累计成本仍在 6× 以上，说明沉淀大概率是假的，实质仍是重复项目制"
     },
     "answer": "C,D",
-    "explanation": "本体化首单需投入约 3×（高于项目制 1×，A 错），因此一次性项目不应硬做重沉淀（B 错）；其商业复利从第二单开始显现，三单以上稳赢（C 对），且必须用第 4 单的真实累计成本检验是否存在「假沉淀」（D 对）。"
+    "explanation": "首单成本较高，后续单笔成本下降。课程例子中，第四单累计仍在 6× 以上要排查是否缺少真实复用。只有一次的场景难以回收重投入。"
   },
   {
     "question_code": "ADV-CH08-031",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.7 沉淀载体与维护",
     "keyPoint": "合格踩坑库卡片的结构化特征",
     "type": "multiple",
     "style": "advanced_case",
@@ -2149,7 +2149,7 @@
   {
     "question_code": "ADV-CH08-034",
     "chapter": 8,
-    "section": "8.4 成本曲线与冷启动铁律",
+    "section": "8.5 冷启动与定价",
     "keyPoint": "冷启动四条铁律的完整落地要点",
     "type": "multiple",
     "style": "advanced_case",
@@ -2168,7 +2168,7 @@
   {
     "question_code": "ADV-CH08-035",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.6 信任四问与激励",
     "keyPoint": "信任四问的制度化落地方案",
     "type": "multiple",
     "style": "advanced_case",
@@ -2187,7 +2187,7 @@
   {
     "question_code": "ADV-CH08-036",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.7 沉淀载体与维护",
     "keyPoint": "沉淀载体五大关键属性的工程化实现",
     "type": "multiple",
     "style": "advanced_case",
@@ -2206,7 +2206,7 @@
   {
     "question_code": "ADV-CH08-037",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.6 信任四问与激励",
     "keyPoint": "跨团队推广与组织级赋能机制",
     "type": "multiple",
     "style": "advanced_case",
@@ -2244,7 +2244,7 @@
   {
     "question_code": "ADV-CH08-039",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.7 沉淀载体与维护",
     "keyPoint": "知识库与 Skill 资产全生命周期防腐化治理",
     "type": "multiple",
     "style": "advanced_case",
@@ -2263,7 +2263,7 @@
   {
     "question_code": "ADV-CH08-040",
     "chapter": 8,
-    "section": "8.5 信任机制与沉淀载体",
+    "section": "8.7 沉淀载体与维护",
     "keyPoint": "沉淀载体三件套的职责分工与协同治理",
     "type": "multiple",
     "style": "advanced_case",

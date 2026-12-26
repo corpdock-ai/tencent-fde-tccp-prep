@@ -11,12 +11,12 @@
     "question": "在 WorkBuddy Enterprise 产品家族中，哪款产品面向「企业 IT、平台工程与 Agent 开发者」，提供云端托管的智能体运行服务？",
     "options": {
       "A": "WorkBuddy Managed Agents（WMA）",
-      "B": "CodeBuddy",
+      "B": "WorkBuddy Code",
       "C": "WorkBuddy 客户端",
       "D": "企业知识库模块"
     },
     "answer": "A",
-    "explanation": "教材 5.1 产品家族表指出：WorkBuddy Managed Agents（WMA）面向企业 IT、平台工程与 Agent 开发者，提供云端托管的智能体运行服务；CodeBuddy 面向研发/产品/设计师提供 AI 原生编程工具；WorkBuddy 面向职场全职能角色提供桌面工作台。"
+    "explanation": "教材 5.1 产品家族表指出：WorkBuddy Managed Agents（WMA）面向企业 IT、平台工程与 Agent 开发者，提供云端托管的智能体运行服务；WorkBuddy Code 面向研发/产品/设计师提供 AI 原生编程工具；WorkBuddy 面向职场全职能角色提供桌面工作台。"
   },
   {
     "question_code": "CH05-022",

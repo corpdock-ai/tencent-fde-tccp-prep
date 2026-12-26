@@ -1,6 +1,10 @@
 const fs = require('fs');
 const path = require('path');
-const { db, DB_PATH, initSchema } = require('./db');
+const { createHash } = require('node:crypto');
+const { db, DB_PATH, initSchema, getSetting, setSetting } = require('./db');
+const { standard, alternate } = require('./exam');
+const legacy = require('./legacy-questions.json');
+const BANK_VERSION = '2026-12-v1.4';
 
 const ROOT = path.join(__dirname, '..');
 const SEED_ROOT = process.env.SEED_DATA_DIR
@@ -20,7 +24,7 @@ const OFFICIAL_CHAPTERS = [
     title: '概览与方法论',
     official_weight: 11.5,
     course_url: 'https://cloud.tencent.com/edu/learning/course-4767-84813-84825',
-    summary: 'FDE 角色定义、真假 FDE 试金石、Echo/Delta 分工协作与组织归属。',
+    summary: 'FDE 角色定义、真假 FDE 试金石、Echo/Delta 职责边界、交接与能力分级。',
   },
   {
     id: 2,
@@ -28,7 +32,7 @@ const OFFICIAL_CHAPTERS = [
     title: '腾讯云 AI 体系矩阵',
     official_weight: 8.5,
     course_url: 'https://cloud.tencent.com/edu/learning/course-4767-84814-84830',
-    summary: 'WorkBuddy、CodeBuddy、ADP、Miora 定位边界与分层工具组合选型。',
+    summary: 'WorkBuddy、WorkBuddy Code、ADP、Miora、Ardot 五款产品的定位、组合与使用边界。',
   },
   {
     id: 3,
@@ -96,27 +100,12 @@ const OFFICIAL_CHAPTERS = [
   },
 ];
 
-// Official 60-question exam distribution per paper:
-// 40 single (1.5 pts each = 60) + 20 multiple (2 pts each = 40) = 100 pts, pass >= 70, 120 min
-const PAPER_CHAPTER_QUOTA = {
-  1: { single: 5, multiple: 2 }, // 7 (11.7%)
-  2: { single: 3, multiple: 2 }, // 5 (8.3%)
-  3: { single: 4, multiple: 2 }, // 6 (10%)
-  4: { single: 4, multiple: 2 }, // 6 (10%)
-  5: { single: 4, multiple: 2 }, // 6 (10%)
-  6: { single: 4, multiple: 2 }, // 6 (10%)
-  7: { single: 4, multiple: 2 }, // 6 (10%)
-  8: { single: 4, multiple: 2 }, // 6 (10%)
-  9: { single: 4, multiple: 2 }, // 6 (10%)
-  10: { single: 4, multiple: 2 }, // 6 (10%)
-};
-
 const CURATED_PAPERS = [
   {
     code: 'PAPER-01',
-    title: '精品模拟卷一 · 官方真题领衔卷',
-    subtitle: '含全部 15 道官方模拟真题 + 45 道高频精选',
-    description: '严格按照 TCCP 官方考试大纲配比（单选40×1.5分 + 多选20×2分 = 100分，70分及格，120分钟），优先纳入全部 15 道官方模拟原题，最适合首次摸底与熟悉真题手感。',
+    title: '精品模拟卷一 · 模拟样题领衔卷',
+    subtitle: '含全部 15 道模拟样题整理 + 45 道高频精选',
+    description: '严格按照 TCCP 官方考试大纲配比（单选40×1.5分 + 多选20×2分 = 100分，70分及格，120分钟），优先纳入全部 15 道模拟样题整理，最适合首次摸底与熟悉题型。',
   },
   {
     code: 'PAPER-02',
@@ -138,15 +127,15 @@ const CURATED_PAPERS = [
   },
   {
     code: 'PAPER-05',
-    title: '精品模拟卷五 · 考前全真押题冲刺卷',
+    title: '精品模拟卷五 · 考前综合冲刺卷',
     subtitle: '全新独立 60 题组卷，考前全真限时演练',
-    description: '从 400 题库中独立编排的高频易错与场景综合题，建议考前严格按 120 分钟限时闭卷作答，检验 70+ 通过把握度。',
+    description: '从 415 道常规题中独立编排的高频易错与场景综合题，建议考前严格按 120 分钟限时闭卷作答，检验 70+ 通过把握度。',
   },
   {
     code: 'PAPER-06',
     title: '精品模拟卷六 · 场景综合进阶演练卷',
     subtitle: '按官方 10 章权重错位重排，专攻跨章综合应用',
-    description: '在 400 题库基础上按官方考纲配比重新交叉组卷（单选40×1.5分 + 多选20×2分 = 100分），提升不同知识点切换时的应变准确率。',
+    description: '在 415 道常规题基础上按官方考纲配比重新交叉组卷（单选40×1.5分 + 多选20×2分 = 100分），提升不同知识点切换时的应变准确率。',
   },
   {
     code: 'PAPER-07',
@@ -168,9 +157,9 @@ const CURATED_PAPERS = [
   },
   {
     code: 'PAPER-10',
-    title: '精品模拟卷十 · 终极临考全真押题卷',
+    title: '精品模拟卷十 · 临考限时演练卷',
     subtitle: '考前最后一套 120 分钟普尔文闭卷仿真冲刺',
-    description: '严格按照腾讯云 FDE TCCP 机考标准全新抽题编排，建议在考前 1～2 天按真实考场节奏闭卷演练，目标 80+ 稳过。',
+    description: '严格按照腾讯云 FDE TCCP 机考标准全新抽题编排，建议在考前 1～2 天按真实考场节奏闭卷演练，目标 80+ 分。',
   },
 ];
 
@@ -218,9 +207,15 @@ function loadJsonIfExists(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 }
 
-function seed() {
-  const isReset = process.argv.includes('--reset');
-  initSchema();
+// Match shipped content, not just the ID: editing a built-in item keeps its original source.
+function fingerprint(q) {
+  return createHash('sha256').update(JSON.stringify([
+    q.question_code, q.chapter_id, q.section, q.key_point, q.type, q.style, q.source,
+    q.difficulty, q.question, q.options_json, q.answer, q.explanation,
+  ])).digest('hex');
+}
+
+function loadBank(isReset, upgrade) {
 
   if (isReset) {
     console.log('[Seed] --reset flag detected: clearing all tables...');
@@ -240,10 +235,8 @@ function seed() {
   const chapterMetaMap = new Map();
   for (const ch of rawChapters) {
     if (ch.chapter >= 1 && ch.chapter <= 10) {
-      const firstLine = (ch.content || '').split('\n').filter((l) => l.trim())[2] || '';
       chapterMetaMap.set(ch.chapter, {
         url: ch.url || '',
-        summary: firstLine.slice(0, 200),
       });
     }
   }
@@ -269,6 +262,8 @@ function seed() {
     }
   }
 
+  if (notesMap.size !== OFFICIAL_CHAPTERS.length) throw new Error('章节笔记缺失或格式不完整');
+
   const upsertChapter = db.prepare(`
     INSERT INTO chapters (id, code, title, official_weight, course_url, summary, notes_md, full_content_md)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -285,24 +280,25 @@ function seed() {
   for (const ch of OFFICIAL_CHAPTERS) {
     const meta = chapterMetaMap.get(ch.id) || {};
     const courseUrl = meta.url || ch.course_url || '';
-    const summary = meta.summary || ch.summary || '';
+    const summary = ch.summary;
+    if (upgrade) {
+      // Leave personal course files and links intact. Only refresh the bundled notes.
+      if ([1, 2, 5, 8, 9].includes(ch.id) && notesMap.has(ch.id)) {
+        db.prepare('UPDATE chapters SET notes_md = ?, summary = ? WHERE id = ?')
+          .run(notesMap.get(ch.id), summary, ch.id);
+      }
+      continue;
+    }
     const fullPath = resolveSeedPath('chapters', `${String(ch.id).padStart(2, '0')}.md`);
     const fullMd = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, 'utf-8').trim() : '';
     const notesMd = notesMap.get(ch.id) || fullMd;
     upsertChapter.run(ch.id, ch.code, ch.title, ch.official_weight, courseUrl, summary, notesMd, fullMd);
   }
 
-  // Clean any deprecated Ch01-05 advanced_v1 questions (keep Ch06-10 high-priority advanced bank)
-  const removedAdv = db
-    .prepare(
-      "DELETE FROM questions WHERE source = 'advanced_v1' AND chapter_id < 6 AND id NOT IN (SELECT DISTINCT question_id FROM exam_answers)"
-    )
-    .run();
-  if (removedAdv.changes > 0) {
-    console.log(`[Seed] Cleaned ${removedAdv.changes} deprecated Ch01-05 advanced_v1 questions.`);
-  }
+  // Never remove retired questions automatically: older attempts may still refer to them.
+  const revision = loadJsonIfExists(resolveSeedPath('data', 'revision_202612.json'));
+  if (revision.length !== 15) throw new Error('新版考点专项题库缺失或不完整');
 
-  // 2. Collect 400 core exam questions + 200 Ch06-10 advanced reinforcement questions = 600 total
   const official15 = loadJsonIfExists(resolveSeedPath('data', 'official_mock_15.json'));
   const existing200 = loadJsonIfExists(resolveSeedPath('question_bank_200.json')).filter(
     (q) => q.chapter >= 1 && q.chapter <= 10
@@ -320,12 +316,16 @@ function seed() {
     expandedAll = expandedAll.concat(loadJsonIfExists(resolveSeedPath('data', f)));
   }
 
-  // 200 targeted advanced scenario questions focused on Chapters 06-10 (the real-exam high-difficulty chapters)
+  // Advanced scenario practice for Chapters 06–10.
   const advancedCh06To10 = loadJsonIfExists(resolveSeedPath('data', 'advanced_ch06_10.json')).filter(
     (q) => q.chapter >= 6 && q.chapter <= 10
   );
 
-  const upsertQuestion = db.prepare(`
+  if (official15.length !== 15 || existing200.length !== 200 || expandedAll.length !== 185 || advancedCh06To10.length !== 200) {
+    throw new Error('内置题库缺失或不完整，已取消更新');
+  }
+
+  const writeQuestion = db.prepare(`
     INSERT INTO questions (
       question_code, chapter_id, section, key_point, type, style, source,
       difficulty, question, options_json, answer, explanation, is_featured, updated_at
@@ -348,95 +348,58 @@ function seed() {
 
   let insertedCount = 0;
 
-  // Insert official 15
-  for (const q of official15) {
-    upsertQuestion.run(
-      q.question_code,
-      q.chapter,
-      q.section || '',
-      q.keyPoint || q.key_point || '',
-      q.type,
-      q.style || 'official',
-      'official_mock',
-      q.difficulty || 2,
-      q.question.trim(),
-      JSON.stringify(q.options),
-      normalizeAnswer(q.answer),
-      (q.explanation || '').trim(),
-      1
-    );
-    insertedCount++;
+  const findQuestion = db.prepare('SELECT * FROM questions WHERE question_code = ?');
+  const saveSnapshot = db.prepare(`UPDATE exam_answers SET question_snapshot = ?
+    WHERE question_id = ? AND question_snapshot IS NULL`);
+  // Version 1.2 kept only advanced rows referenced by earlier exam answers.
+  const hasAdvanced = db.prepare(`
+    SELECT 1 FROM questions q WHERE source = 'advanced_v1' AND chapter_id >= 6
+      AND NOT EXISTS (SELECT 1 FROM exam_answers a WHERE a.question_id = q.id)
+    LIMIT 1
+  `).get();
+  const sets = [
+    [official15, 'official_mock', 'official', 1],
+    [existing200, 'curated_v1', 'concept', 0],
+    [expandedAll, 'expanded_v2', 'scenario', 1],
+    [advancedCh06To10, 'advanced_v1', 'advanced_case', 0],
+    [revision, 'revision_202612', 'scenario', 1],
+  ];
+  const bankCodes = new Set();
+  for (const [items, source, style, featured] of sets) {
+    const counters = {};
+    for (const q of items) {
+      const ch = Number(q.chapter);
+      counters[ch] = (counters[ch] || 0) + 1;
+      const raw = q.question_code || q.id;
+      const code = source === 'advanced_v1' || source === 'revision_202612'
+        ? raw.trim().toUpperCase()
+        : normalizeQuestionCode(raw, ch, counters[ch]);
+      if (bankCodes.has(code)) throw new Error('重复题号 ' + code);
+      bankCodes.add(code);
+      const old = findQuestion.get(code);
+      if (upgrade) {
+        if (old) {
+          if (!legacy[code]?.includes(fingerprint(old))) continue;
+        } else if (source !== 'revision_202612' && !(source === 'advanced_v1' && !hasAdvanced)) {
+          // Respect deletions. Restore the advanced bank only for the 400-question layout.
+          continue;
+        }
+      }
+      if (old) saveSnapshot.run(JSON.stringify(old), old.id);
+      writeQuestion.run(
+        code, ch, q.section || '', q.keyPoint || q.key_point || '', q.type,
+        q.style || style, source, Number(q.difficulty) || (source === 'advanced_v1' ? 3 : 2),
+        q.question.trim(), JSON.stringify(q.options), normalizeAnswer(q.answer),
+        (q.explanation || '').trim(), featured
+      );
+      insertedCount++;
+    }
   }
 
-  // Insert existing 200
-  const chapterCounters = {};
-  for (const q of existing200) {
-    chapterCounters[q.chapter] = (chapterCounters[q.chapter] || 0) + 1;
-    const code = normalizeQuestionCode(q.id, q.chapter, chapterCounters[q.chapter]);
-    upsertQuestion.run(
-      code,
-      q.chapter,
-      q.section || '',
-      q.keyPoint || q.key_point || '',
-      q.type,
-      q.style || 'concept',
-      'curated_v1',
-      q.difficulty || 2,
-      q.question.trim(),
-      JSON.stringify(q.options),
-      normalizeAnswer(q.answer),
-      (q.explanation || '').trim(),
-      0
-    );
-    insertedCount++;
-  }
-
-  // Insert expanded 185
-  for (const q of expandedAll) {
-    const code = normalizeQuestionCode(q.question_code || q.id, q.chapter, 999);
-    upsertQuestion.run(
-      code,
-      q.chapter,
-      q.section || '',
-      q.keyPoint || q.key_point || '',
-      q.type,
-      q.style || 'scenario',
-      'expanded_v2',
-      q.difficulty || 2,
-      q.question.trim(),
-      JSON.stringify(q.options),
-      normalizeAnswer(q.answer),
-      (q.explanation || '').trim(),
-      1
-    );
-    insertedCount++;
-  }
-
-  // Insert 200 Ch06-10 advanced reinforcement questions
-  for (const q of advancedCh06To10) {
-    const code = String(q.question_code || q.id).trim().toUpperCase();
-    upsertQuestion.run(
-      code,
-      Number(q.chapter),
-      q.section || '',
-      q.keyPoint || q.key_point || '',
-      q.type,
-      q.style || 'advanced_case',
-      'advanced_v1',
-      Number(q.difficulty) || 3,
-      q.question.trim(),
-      JSON.stringify(q.options),
-      normalizeAnswer(q.answer),
-      (q.explanation || '').trim(),
-      0
-    );
-    insertedCount++;
-  }
-
-  // 3. Build 10 Curated 60-Question Mock Exam Papers (strictly matching official TCCP blueprint)
-  const allQuestions = db
-    .prepare("SELECT id, question_code, chapter_id, type, source FROM questions WHERE source != 'advanced_v1' ORDER BY id ASC")
-    .all();
+  // Keep custom and retired questions out of the reproducible mock papers.
+  const allQuestions = db.prepare(
+    "SELECT id, question_code, chapter_id, type, source FROM questions WHERE source IN ('curated_v1','expanded_v2','official_mock','revision_202612') ORDER BY question_code"
+  ).all().filter(q => bankCodes.has(q.question_code));
 
   const upsertPaper = db.prepare(`
     INSERT INTO curated_papers (code, title, subtitle, description, duration_minutes, pass_score, total_score)
@@ -455,10 +418,11 @@ function seed() {
   }
 
   // Clear old paper mappings and rebuild cleanly
-  db.exec('DELETE FROM curated_paper_questions;');
+  const clearPaper = db.prepare('DELETE FROM curated_paper_questions WHERE paper_id = ?');
+  for (const id of paperIds) clearPaper.run(id);
 
-  // Group questions by chapter + type, prioritizing official_mock -> expanded_v2 -> curated_v1
-  const sourceRank = { official_mock: 0, expanded_v2: 1, curated_v1: 2, custom: 3 };
+  // Group questions by chapter + type, prioritizing sample -> revision -> expanded -> core
+  const sourceRank = { official_mock: 0, revision_202612: 1, expanded_v2: 2, curated_v1: 3 };
   const buckets = {};
   for (let ch = 1; ch <= 10; ch++) {
     buckets[ch] = { single: [], multiple: [] };
@@ -473,7 +437,7 @@ function seed() {
       buckets[ch][type].sort((a, b) => {
         const sr = (sourceRank[a.source] ?? 9) - (sourceRank[b.source] ?? 9);
         if (sr !== 0) return sr;
-        return a.id - b.id;
+        return a.question_code.localeCompare(b.question_code);
       });
     }
   }
@@ -481,7 +445,7 @@ function seed() {
   // Allocate across 10 papers:
   // Papers 1..5 use ordered rolling cursor (keeping Paper 1 led by official 15);
   // Papers 6..10 prioritize questions not yet used in Papers 1..5, then deterministically shuffle the rest,
-  // guaranteeing 100% coverage of all 400 questions across the 10 curated papers.
+  // guaranteeing 100% coverage of all 415 standard questions across the 10 curated papers.
   const cursors = {};
   for (let ch = 1; ch <= 10; ch++) {
     cursors[ch] = { single: 0, multiple: 0 };
@@ -497,6 +461,7 @@ function seed() {
 
   for (let pIdx = 0; pIdx < paperIds.length; pIdx++) {
     const paperId = paperIds[pIdx];
+    const quota = pIdx === 9 ? alternate : standard;
     const useWave2 = pIdx >= 5;
     if (useWave2 && !wave2Buckets) {
       wave2Buckets = {};
@@ -521,7 +486,7 @@ function seed() {
 
     for (let ch = 1; ch <= 10; ch++) {
       for (const type of ['single', 'multiple']) {
-        const need = PAPER_CHAPTER_QUOTA[ch][type];
+        const need = quota[ch][type];
         const pool = activeBuckets[ch][type];
         if (pool.length === 0) continue;
 
@@ -595,17 +560,28 @@ function seed() {
   }
 }
 
-function ensureSeeded() {
+function seed({ reset = false, upgrade = false } = {}) {
   initSchema();
-  const count = db.prepare('SELECT COUNT(*) as c FROM questions').get().c;
-  if (count === 0) {
-    console.log('[Server] Empty database detected, auto-seeding 600-question bank (400 core + 200 Ch06-10 advanced) & 10 mock papers...');
-    seed();
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    loadBank(reset, upgrade);
+    setSetting('bank_version', BANK_VERSION);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
   }
 }
 
-if (require.main === module) {
-  seed();
+function ensureSeeded() {
+  if (getSetting('bank_version') === BANK_VERSION) return;
+  const existing = db.prepare('SELECT 1 FROM questions LIMIT 1').get();
+  seed({ upgrade: Boolean(existing) });
 }
 
-module.exports = { seed, ensureSeeded };
+if (require.main === module) {
+  if (process.argv.includes('--reset')) seed({ reset: true });
+  else ensureSeeded();
+}
+
+module.exports = { seed, ensureSeeded, fingerprint };

@@ -9,9 +9,9 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-const DB_PATH = process.env.DB_PATH
-  ? path.resolve(process.env.DB_PATH)
-  : path.join(DATA_DIR, 'fde_exam.db');
+const DB_PATH = process.env.DB_PATH === ':memory:'
+  ? ':memory:'
+  : path.resolve(process.env.DB_PATH || path.join(DATA_DIR, 'fde_exam.db'));
 const db = new DatabaseSync(DB_PATH);
 
 db.exec('PRAGMA journal_mode = WAL;');
@@ -128,6 +128,10 @@ function initSchema() {
     INSERT OR IGNORE INTO app_settings (key, value) VALUES ('wrong_remove_threshold', '2');
   `);
 
+  // Preserve the original text and choices when a bank upgrade revises a past exam.
+  if (!db.prepare('PRAGMA table_info(exam_answers)').all().some(c => c.name === 'question_snapshot')) {
+    db.exec('ALTER TABLE exam_answers ADD COLUMN question_snapshot TEXT');
+  }
   // Safe migration for existing DBs
   const cols = db.prepare('PRAGMA table_info(chapters)').all().map((c) => c.name);
   if (!cols.includes('notes_md')) {

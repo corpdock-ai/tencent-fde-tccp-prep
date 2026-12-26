@@ -33,6 +33,7 @@ export default function App() {
   const [tab, setTab] = useState('dashboard');
   const [overview, setOverview] = useState(null);
   const [papers, setPapers] = useState([]);
+  const [advancedFilters, setAdvancedFilters] = useState(null);
   const [practiceFilters, setPracticeFilters] = useState(null);
   const [knowledgeChapterId, setKnowledgeChapterId] = useState(1);
   const [pendingPaperId, setPendingPaperId] = useState(null);
@@ -93,7 +94,7 @@ export default function App() {
                 FDE TCCP 刷题系统
               </div>
               <div className="text-[10px] text-slate-400 leading-tight">
-                React + Node.js + SQLite · {overview?.stats?.totalQuestions || 600}题库
+                v1.4.0 · {overview?.stats?.totalQuestions ?? "…"} 道练习题
               </div>
             </div>
           </div>
@@ -106,7 +107,11 @@ export default function App() {
                 return (
                   <button
                     key={item.id}
-                    onClick={() => setTab(item.id)}
+                    onClick={() => {
+                      if (item.id === 'advanced') setAdvancedFilters(null);
+                      if (item.id === 'practice') setPracticeFilters(null);
+                      setTab(item.id);
+                    }}
                     className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
                       active
                         ? 'bg-[#0052D9] text-white shadow-xs'
@@ -177,11 +182,11 @@ export default function App() {
               });
               setTab('practice');
             }}
-            onStartOfficialPractice={() => {
+            onStartSourcePractice={(source) => {
               setPracticeFilters({
                 chapter: 'all',
                 type: 'all',
-                source: 'official_mock',
+                source,
                 status: 'all',
                 shuffle: false,
                 search: '',
@@ -231,7 +236,12 @@ export default function App() {
               });
               setTab('practice');
             }}
-            onSearchPracticeByKeyPoint={(chapter, kw) => {
+            onSearchPracticeByKeyPoint={(chapter, kw, advanced) => {
+              if (advanced) {
+                setAdvancedFilters({ chapter, search: kw });
+                setTab('advanced');
+                return;
+              }
               setPracticeFilters({
                 chapter,
                 type: 'all',
@@ -265,6 +275,7 @@ export default function App() {
           <PracticeView
             key="practice-advanced-ch06-10"
             mode="advanced"
+            initialFilters={advancedFilters}
             chapters={chapters}
             wrongRemoveThreshold={threshold}
             onThresholdChange={handleThresholdChange}

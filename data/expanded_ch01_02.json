@@ -496,70 +496,70 @@
   {
     "question_code": "CH02-021",
     "chapter": 2,
-    "section": "2.1 WorkBuddy：知识工作者的 AI 协作平台",
-    "keyPoint": "WorkBuddy 三层递进中的“团队（组织层）”",
+    "section": "2.1 WorkBuddy：面向职场全职能角色的全场景 AI 工作台",
+    "keyPoint": "项目空间的配置继承与协作沉淀",
     "type": "single",
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "在 WorkBuddy「专家 → 助理 → 团队」三层递进中，“团队（组织层）”解决的核心问题与产品形态是？",
+    "question": "运营团队要求新任务自动使用统一指令、连接器和资料，同事还能转交任务并复用产出。WorkBuddy 的哪项能力最匹配？",
     "options": {
-      "A": "协作与资产沉淀：把人和助理放进同一项目空间，多 Agent 并行处理任务，推动上下文共享与资产复用",
-      "B": "专业能力供给：打包岗位技能与 SOP，提供 100+ 预置领域专家供个人直接调用",
-      "C": "常驻执行能力：把专家放到云端成为 7×24 数字员工，关闭客户端任务也不中断",
-      "D": "代码工程提效：嵌入开发者 IDE 实现代码补全与单元测试自动生成"
+      "A": "建立项目，让成员在空间中发起任务并继承共享配置",
+      "B": "分享一个岗位专家，让成员自行配置其余资源",
+      "C": "为每位成员绑定个人助理，分别远程控制电脑",
+      "D": "在一个对话中启用专家团并行生成报告"
     },
     "answer": "A",
-    "explanation": "教材 2.1 三层递进表明确指出：“团队（组织层）”解决协作与资产沉淀问题，形态是把人和助理放进同一个项目空间，多个 Agent 并行处理各自任务，推动上下文共享、过程透明和资产复用。"
+    "explanation": "项目把共享配置、任务协作和资产库放在同一空间。专家提供岗位能力，助理负责远程跟进，专家团解决一次复杂任务的分工。"
   },
   {
     "question_code": "CH02-022",
     "chapter": 2,
-    "section": "2.1 WorkBuddy：知识工作者的 AI 协作平台",
-    "keyPoint": "WorkBuddy“冰山水面以上”定位与目标用户",
+    "section": "2.1 WorkBuddy：面向职场全职能角色的全场景 AI 工作台",
+    "keyPoint": "WorkBuddy 可覆盖办公与轻量开发",
     "type": "single",
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "如果把企业 AI 能力比作冰山，WorkBuddy 常被类比为“水面以上的那一层”。这形象说明了 WorkBuddy 的核心定位是？",
+    "question": "数据分析师想直接处理授权目录里的报表，生成汇报材料，再做一个用于内部演示的简单网页。以下对 WorkBuddy 的描述哪项最准确？",
     "options": {
       "A": "底层模型训练与 GPU 算力调度平台，面向算法科学家",
       "B": "嵌入代码仓库与 CI/CD 的研发副驾驶，面向后端工程师",
-      "C": "用户直接看得见摸得着的自然语言交互入口，面向 HR、运营、客服、管理层等非技术业务人员",
+      "C": "可通过自然语言组织文件处理、报告生成和轻量网页开发",
       "D": "专业矢量设计工作台，面向负责 App 界面精修的 UI 设计师"
     },
     "answer": "C",
-    "explanation": "教材 2.1 类比指出：WorkBuddy 是冰山水面以上的那一层——用户直接看得见、摸得着的界面和交互入口，面向企业中“最多的那群人”：HR、运营、市场、客服、管理层等非技术用户。"
+    "explanation": "WorkBuddy 的用户覆盖多个岗位，可直接交付办公成果和轻量应用。需求涉及大型仓库重构、断点调试或专业流水线时，再优先选 WorkBuddy Code。"
   },
   {
     "question_code": "CH02-023",
     "chapter": 2,
-    "section": "2.2 CodeBuddy：开发者的 AI 编程助手",
-    "keyPoint": "CodeBuddy 与 WorkBuddy 的部署入口及核心价值差异",
+    "section": "2.2 WorkBuddy Code：开发者的 AI 编程助手",
+    "keyPoint": "WorkBuddy Code 的插件、独立 IDE 和 CLI",
     "type": "single",
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 1,
-    "question": "对比 WorkBuddy 与 CodeBuddy，以下关于 CodeBuddy 部署入口与核心价值的描述最准确的是？",
+    "question": "一个研发部门需要保留现有编辑器、让产品经理尝试对话式开发，并支持运维从终端执行任务。WorkBuddy Code 的哪些入口可以分别满足这些需求？",
     "options": {
-      "A": "部署在企业微信/小程序，核心价值是推动企业知识民主化",
-      "B": "以 IDE 插件或研发平台集成方式部署，核心价值是提升软件研发全生命周期效率",
-      "C": "以独立低代码画布部署，核心价值是交付多模态品牌视觉全案",
-      "D": "以毛坯房式可编程平台部署，核心价值是 1～3 个月构建企业自有核保 Agent"
+      "A": "企业微信机器人、项目资料库、定时任务",
+      "B": "编辑器插件、独立 IDE、CLI",
+      "C": "独立 IDE、资料库、设计画布",
+      "D": "浏览器扩展、专家团、应用门户"
     },
     "answer": "B",
-    "explanation": "教材 2.2 明确指出：CodeBuddy 通常以 IDE 插件（VS Code、JetBrains 等）或研发平台集成方式部署，核心价值是在编码、调试、测试、代码审查、文档生成等研发全生命周期提升效率。"
+    "explanation": "插件嵌入 VS Code 或 JetBrains，独立 IDE 支持对话式开发，CLI 用于命令行和批处理。三种入口可配合使用。"
   },
   {
     "question_code": "CH02-024",
     "chapter": 2,
-    "section": "2.2 CodeBuddy：开发者的 AI 编程助手",
-    "keyPoint": "CodeBuddy 单元测试交付路径规范",
+    "section": "2.2 WorkBuddy Code：开发者的 AI 编程助手",
+    "keyPoint": "WorkBuddy Code 单元测试交付路径规范",
     "type": "single",
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "某互联网后端团队引入 CodeBuddy 提升单元测试覆盖率。当 CodeBuddy 分析函数签名并自动生成测试用例框架后，下一步的规范动作是？",
+    "question": "某互联网后端团队引入 WorkBuddy Code 提升单元测试覆盖率。当 WorkBuddy Code 分析函数签名并自动生成测试用例框架后，下一步的规范动作是？",
     "options": {
       "A": "跳过人工检查，配置脚本自动合并进生产主分支",
       "B": "将生成的测试代码导出为 Word 文档发给业务部门审批",
@@ -567,26 +567,26 @@
       "D": "由开发者审查并补充边界条件，再提交到 CI 流水线并统计覆盖率 ROI"
     },
     "answer": "D",
-    "explanation": "教材 2.2 示例路径明确给出：CodeBuddy 生成测试用例框架后，需由开发者审查、补充边界条件，提交到 CI 流水线，最后统计测试覆盖率提升数据形成效率 ROI 报告。"
+    "explanation": "教材 2.2 示例路径明确给出：WorkBuddy Code 生成测试用例框架后，需由开发者审查、补充边界条件，提交到 CI 流水线，最后统计测试覆盖率提升数据形成效率 ROI 报告。"
   },
   {
     "question_code": "CH02-025",
     "chapter": 2,
     "section": "2.3 ADP：企业 AI 应用开发平台",
-    "keyPoint": "ADP 与 WorkBuddy 在产物归属与上线周期上的差异",
+    "keyPoint": "ADP 与 WorkBuddy 的交付物和周期估算",
     "type": "single",
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "对比 WorkBuddy 与 ADP 的产品定位，两者在“产物归属”和“典型交付周期”上的正确对应是？",
+    "question": "客户要先在个人电脑上快速处理表格，再把稳定流程做成可多渠道发布的企业应用。哪种选型和工期说明最合理？",
     "options": {
-      "A": "WorkBuddy 为腾讯云平台托管应用（1～2 周）；ADP 为客户自有 AI 应用资产（1～3 个月）",
-      "B": "WorkBuddy 为客户自有 AI 应用资产（1～3 个月）；ADP 为平台托管应用（1 周内）",
-      "C": "两者均为即开即用的零代码 SaaS 创意画布，交付周期均为 1 天以内",
-      "D": "两者产物归属完全相同，仅在是否支持中文对话上存在差异"
+      "A": "个人任务先用 WorkBuddy，企业应用用 ADP，按集成复杂度分别估算周期",
+      "B": "个人表格必须用 ADP 建应用，企业应用只需个人助理转发即可",
+      "C": "两项工作都属于开箱即用，承诺一天内完成企业验收",
+      "D": "ADP 所有应用都至少需要三个月，即使只做知识问答也一样"
     },
     "answer": "A",
-    "explanation": "教材 2.3“ADP vs WorkBuddy 定位差异”表及五大工具对比表明确列出：WorkBuddy 交付周期 1～2 周、产物归属为腾讯云平台托管应用；ADP 交付周期 1～3 个月、产物归属为客户自有 AI 应用资产。"
+    "explanation": "WorkBuddy 轻量配置可参考 1～2 周。ADP 轻量场景可能仅需数天至两周，复杂定制可参考 1～3 个月，均需按实际集成、权限和验收工作估算。"
   },
   {
     "question_code": "CH02-026",
@@ -600,7 +600,7 @@
     "question": "关于 Miora（妙境）的产品架构与多模态交付机制，以下表述最准确的是？",
     "options": {
       "A": "仅支持单次生成单张静态图片，无法保证多物料风格一致",
-      "B": "底层与 CodeBuddy 共用 IDE 编译内核，主要面向后端开发者",
+      "B": "底层与 WorkBuddy Code 共用 IDE 编译内核，主要面向后端开发者",
       "C": "与 WorkBuddy 同源 Agent 架构，主 Agent 如创意总监般调度生图、音视频、3D、UI 等专家 Agent 并行交付全案",
       "D": "必须先将素材导入 Figma 转为矢量组件，才能在画布中进行局部改字"
     },
@@ -621,7 +621,7 @@
       "A": "WorkBuddy；ADP",
       "B": "Miora；Ardot",
       "C": "Ardot；Miora",
-      "D": "CodeBuddy；WorkBuddy"
+      "D": "WorkBuddy Code；WorkBuddy"
     },
     "answer": "B",
     "explanation": "教材 2.5 使用边界判据明确区分：没有专职设计师、需要成套创意视觉物料（海报、视频、3D）选 Miora；有专业设计团队/在用 Figma、希望 AI 提升设计效率并设计稿直出代码选 Ardot。"
@@ -648,32 +648,32 @@
   {
     "question_code": "CH02-029",
     "chapter": 2,
-    "section": "2.1 WorkBuddy：知识工作者的 AI 协作平台",
-    "keyPoint": "WorkBuddy 专家层与助理层的产品形态特征",
+    "section": "2.1 WorkBuddy：面向职场全职能角色的全场景 AI 工作台",
+    "keyPoint": "专家、助理和项目的分工",
     "type": "multiple",
     "style": "concept",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "关于 WorkBuddy「专家 → 助理 → 团队」三层递进中的“专家（个人层）”与“助理（任务层）”，以下说法正确的有哪些？（多选）",
+    "question": "关于 WorkBuddy 中的专家、助理与项目，哪些理解正确？（多选）",
     "options": {
-      "A": "“专家”将岗位所需应用、技能、指令和标准工作流打包，预置 100+ 领域专家降低个人门槛",
-      "B": "企业可通过上传岗位说明书、SOP 和知识库来构建自定义企业专属专家",
-      "C": "“助理”仅支持本地客户端前台运行，关闭客户端后长任务即刻中断",
-      "D": "“助理”把专家部署到云端成为 7×24 常驻数字员工，长任务可持续推进"
+      "A": "专家可以组合岗位方法、技能和工具",
+      "B": "助理可通过微信远程派活并接收结果，需要电脑开机且 WorkBuddy 在运行",
+      "C": "个人助理绑定成功后，办公室电脑关机也能继续执行原本的本地任务",
+      "D": "成员在项目里创建任务时可继承共享配置"
     },
     "answer": "A,B,D",
-    "explanation": "教材 2.1 明确说明：专家层打包岗位应用/技能/指令/SOP，提供 100+ 预置专家（A）并支持上传岗位说明书、SOP、知识库自定义专属专家（B）；助理层将专家放云端成为 7×24 常驻数字员工，关闭客户端也不中断（D，故 C 错误）。"
+    "explanation": "专家封装角色和方法，助理远程连接运行中的电脑端，项目让团队共享配置和资产。需要个人电脑关机后继续执行时，应评估云端任务、云电脑或 WMA。"
   },
   {
     "question_code": "CH02-030",
     "chapter": 2,
-    "section": "2.2 CodeBuddy：开发者的 AI 编程助手",
-    "keyPoint": "CodeBuddy 适用场景与 WorkBuddy 的边界区分",
+    "section": "2.2 WorkBuddy Code：开发者的 AI 编程助手",
+    "keyPoint": "WorkBuddy Code 适用场景与 WorkBuddy 的边界区分",
     "type": "multiple",
     "style": "scenario",
     "source": "expanded_v2",
     "difficulty": 2,
-    "question": "以下哪些业务需求明确属于 CodeBuddy 的适用范围（In Scope），而不适合优先采用 WorkBuddy？（多选）",
+    "question": "以下哪些业务需求明确属于 WorkBuddy Code 的适用范围（In Scope），而不适合优先采用 WorkBuddy？（多选）",
     "options": {
       "A": "将 500 份公司产品手册与内部 SOP 变为企业微信里的员工知识问答助手",
       "B": "在 VS Code 或 JetBrains IDE 中为 Python、Java、Go 开发者提供代码补全与 Bug 诊断",
@@ -681,7 +681,7 @@
       "D": "面向 HR 与市场团队提供零代码配置的文档摘要与日常办公辅助"
     },
     "answer": "B,C",
-    "explanation": "教材 2.2 适用边界表与对比表明确指出：CodeBuddy 面向软件开发者/测试/DevOps，嵌入 IDE 处理主流编程语言的代码补全、Bug 诊断与单元测试生成（B、C）；A、D 属于面向非技术业务人员的 WorkBuddy 典型场景。"
+    "explanation": "IDE 内的补全、调试和仓库测试属于专业研发，优先 WorkBuddy Code。全员企微知识助手可用 WMA 接入，文档摘要可直接使用 WorkBuddy。"
   },
   {
     "question_code": "CH02-031",
@@ -694,13 +694,13 @@
     "difficulty": 2,
     "question": "关于 Ardot（腾讯设计 Ardot）的专业设计协作与研发衔接能力，以下描述正确的有哪些？（多选）",
     "options": {
-      "A": "支持通过设计变量（设计令牌）沉淀颜色、数值、字符串等规范，并支持多主题自动切换",
+      "A": "用设计变量管理颜色、间距等规范，方便后续统一调整",
       "B": "主要面向零基础用户批量生成电影级长视频与工业级高精 3D 建模资产",
-      "C": "开发者模式提供可视化标注与 iOS/Android 多端代码一键复制，开发还原度可达 99% 以上",
-      "D": "具备多人实时评审、权限分级、操作日志及离职无缝交接等企业级协作治理能力"
+      "C": "可在 WorkBuddy 画布中生成应用，也可通过 MCP 对接研发工具",
+      "D": "团队库共享与管理后台有不同套餐要求，部署前应核实席位和权限"
     },
     "answer": "A,C,D",
-    "explanation": "教材 2.5 详细介绍了 Ardot 的设计变量与多主题切换（A）、开发者模式多端标注与 99%+ 还原度（C）以及多人评审/权限分级/操作日志/离职交接（D）。B 明确属于 Ardot 的不适用范围（Out of Scope）。"
+    "explanation": "Ardot 支持设计变量、协同评审与两条代码交付路径。课程示例中，团队库共享从 Team 起，管理后台与访问控制对应 Enterprise。视频和工业建模不属于界面设计交付。"
   },
   {
     "question_code": "CH02-032",
@@ -713,7 +713,7 @@
     "difficulty": 2,
     "question": "关于腾讯云 AI 支撑 FDE 的“三层赋能体系（平台层 · 工具层 · 生态层）”，以下职责与产出对应正确的有哪些？（多选）",
     "options": {
-      "A": "平台层提供 ADP、模型、知识库、连接器和权限治理能力，降低从场景到应用的构建门槛",
+      "A": "平台层包括 ADP、WMA 云端托管、模型、知识库与权限治理，降低构建门槛",
       "B": "工具层提供 WorkBuddy、工作流编排、评测体系和行业模板，降低 Delta 型工程执行成本",
       "C": "生态层面向 ISV、SI 和区域伙伴输出方法论、培训认证和交付规范，放大中腰部客户覆盖面",
       "D": "有了三层赋能体系后，前线 FDE 即可完全退出客户现场，无需开展需求理解与翻译"
